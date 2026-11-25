@@ -2,12 +2,13 @@
 
 Projet **Donjon Marchand**, composé d'une API backend et d'une application frontend.
 
-uy  éegdvku 
-a"eyzuhfgjb éauez
-ékezyjhfdgv ckejz
+# Conventionals
 
-yéuefhjzgnqsbc
-AUZEYJChgndbs
+* feat : ajout d’une nouvelle fonctionnalité
+* fix : correction d’un bug
+* chore : tâche technique sans impact fonctionnel direct
+* docs : modification de la documentation
+
 
 ## Architecture du dépôt
 
