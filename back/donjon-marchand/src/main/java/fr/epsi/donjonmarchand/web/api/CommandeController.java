@@ -3,6 +3,7 @@ package fr.epsi.donjonmarchand.web.api;
 import fr.epsi.donjonmarchand.domain.Commande;
 import fr.epsi.donjonmarchand.service.CommandeServiceInterface;
 import fr.epsi.donjonmarchand.service.dto.CommandeDto;
+import fr.epsi.donjonmarchand.service.dto.creation.CommandeCreationDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,7 +32,7 @@ public class CommandeController {
     }
 
     @PostMapping("/create")
-    CommandeDto create(@RequestBody Commande commande){
+    CommandeDto create(@RequestBody CommandeCreationDto commande){
         return commandeServiceInterface.create(commande);
     }
 

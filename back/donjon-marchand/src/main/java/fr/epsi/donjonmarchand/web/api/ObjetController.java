@@ -3,6 +3,7 @@ package fr.epsi.donjonmarchand.web.api;
 import fr.epsi.donjonmarchand.domain.Objet;
 import fr.epsi.donjonmarchand.service.ObjetServiceInterface;
 import fr.epsi.donjonmarchand.service.dto.ObjetDto;
+import fr.epsi.donjonmarchand.service.dto.creation.ObjetCreationDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,14 +27,14 @@ public class ObjetController {
     }
 
     @GetMapping("/{id}")
-    ObjetDto getById(Long id) {
+    ObjetDto getById(@PathVariable Long id) {
         return objetServiceInterface.getById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Objet introuvable : " + id));
     }
 
     @PostMapping("/create")
-    ObjetDto create(@RequestBody Objet objet){
+    ObjetDto create(@RequestBody ObjetCreationDto objet){
         return objetServiceInterface.create(objet);
     }
 

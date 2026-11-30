@@ -6,6 +6,8 @@ import fr.epsi.donjonmarchand.domain.Objet;
 import fr.epsi.donjonmarchand.repository.CommandeRepository;
 import fr.epsi.donjonmarchand.repository.ObjetRepository;
 import fr.epsi.donjonmarchand.service.dto.CommandeDto;
+import fr.epsi.donjonmarchand.service.dto.creation.CommandeCreationDto;
+import fr.epsi.donjonmarchand.service.dto.creation.LigneCommandeCreationDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,31 +36,28 @@ public class CommandeService implements CommandeServiceInterface {
 
     @Transactional
     @Override
-    public CommandeDto create(Commande commande) {
-        if (commande.getLigneCommande() == null || commande.getLigneCommande().isEmpty()) {
+    public CommandeDto create(CommandeCreationDto dto) {
+        if (dto.lignes() == null || dto.lignes().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Une commande doit contenir au moins une ligne");
         }
 
-        for (LigneCommande ligne : commande.getLigneCommande()) {
-            if (ligne.getQuantite() <= 0) {
+        Commande commande = new Commande(); // id null, statut EN_ATTENTE par défaut
+
+        for (LigneCommandeCreationDto l : dto.lignes()) {
+            if (l.quantite() <= 0) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La quantité doit être positive");
             }
-            if (ligne.getObjet() == null || ligne.getObjet().getId() == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chaque ligne doit référencer un objet");
-            }
-            Long idObjet = ligne.getObjet().getId();
-            Objet objet = objetRepository.findById(idObjet)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Objet introuvable : " + idObjet));
+            Objet objet = objetRepository.findById(l.objetId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Objet introuvable : " + l.objetId()));
 
-            ligne.setObjet(objet);       // le vrai objet chargé depuis la base
-            ligne.setCommande(commande); // le lien retour qui remplit id_commande
+            LigneCommande ligne = new LigneCommande();
+            ligne.setObjet(objet);
+            ligne.setQuantite(l.quantite());
+            ligne.setCommande(commande);
+            commande.getLigneCommande().add(ligne);
         }
 
-        commande.setId(null);                 // on force une création, pas une mise à jour
-        commande.setStatut(Statut.EN_ATTENTE); // le client ne choisit pas le statut initial
-
-        Commande sauvegardee = commandeRepository.save(commande);
-        return CommandeDto.of(sauvegardee);
+        return CommandeDto.of(commandeRepository.save(commande));
     }
 
     @Transactional(readOnly = true)

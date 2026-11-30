@@ -2,6 +2,7 @@ package fr.epsi.donjonmarchand.service;
 
 import fr.epsi.donjonmarchand.domain.Objet;
 import fr.epsi.donjonmarchand.repository.ObjetRepository;
+import fr.epsi.donjonmarchand.service.dto.creation.ObjetCreationDto;
 import fr.epsi.donjonmarchand.service.dto.ObjetDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,9 +33,11 @@ public class ObjetService implements ObjetServiceInterface {
 
     @Transactional
     @Override
-    public ObjetDto create(Objet objet) {
-        Objet sauvegardee = objetRepository.save(objet);
-        return ObjetDto.of(sauvegardee);
+    public ObjetDto create(ObjetCreationDto dto) {
+        Objet objet = new Objet();
+        objet.setNom(dto.nom());
+        objet.setPrix(dto.prix());
+        return ObjetDto.of(objetRepository.save(objet));
     }
 
     @Transactional
