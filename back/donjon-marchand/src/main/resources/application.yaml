@@ -1,3 +1,6 @@
 spring:
   application:
     name: donjon-marchand
+  web:
+    error:
+      include-message: always
