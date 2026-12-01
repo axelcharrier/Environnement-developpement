@@ -1,21 +1,25 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 
-// L’adresse du back (changeOrigin: false : on reste sur le port 5173)
-const BACK = { target: 'http://localhost:8080', changeOrigin: false };
+export default defineConfig(({ command, mode }) => {
+  // Lit l’adresse du back dans le fichier .env
+  const { BACK_URL } = loadEnv(mode, import.meta.dirname, 'BACK_');
 
-export default defineConfig({
-  // Pour utiliser Tailwind
-  plugins: [tailwindcss()],
-  server: {
-    // Le port du front
-    port: 5173,
-    strictPort: true,
-    // Ces adresses sont envoyées au back
-    proxy: { '^/api/': BACK, '^/login(\\?.*)?$': BACK },
-  },
-  build: {
-    // Les deux pages du site
-    rolldownOptions: { input: ['index.html', 'catalogue.html'] },
-  },
+  // Pas besoin de cette adresse pour le build
+  if (command === 'serve' && !BACK_URL) {
+    throw new Error('BACK_URL est vide : copiez .env.example dans un fichier .env');
+  }
+
+  return {
+    plugins: [tailwindcss()],
+    server: {
+      port: 5173,
+      strictPort: true,
+      // Ces adresses sont envoyées au back (changeOrigin: false : on reste sur le port 5173)
+      proxy: { '^/api/': { target: BACK_URL, changeOrigin: false } },
+    },
+    build: {
+      rolldownOptions: { input: ['index.html', 'connexion.html', 'admin.html'] },
+    },
+  };
 });

@@ -3,31 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Connexion · Donjon Marchand</title>
+    <title>Catalogue · Donjon Marchand</title>
     <link rel="stylesheet" href="/src/style.css" />
-    <script type="module" src="/src/connexion.js"></script>
+    <script type="module" src="/src/catalogue.js"></script>
   </head>
-  <body class="page page--centree">
-    <main class="connexion">
-      <h1 class="connexion__titre">Donjon Marchand</h1>
+  <body class="page">
+    <header class="entete">
+      <div class="entete__contenu">
+        <a class="entete__marque" href="/">Donjon Marchand</a>
+        <nav class="entete__menu" aria-label="Menu">
+          <span id="menu-utilisateur" hidden></span>
+          <a class="entete__lien" id="menu-admin" href="/admin.html" hidden>Administration</a>
+          <a class="entete__lien" id="menu-connexion" href="/connexion.html" hidden>Se connecter</a>
+        </nav>
+      </div>
+    </header>
 
-      <!-- Le formulaire de connexion -->
-      <form class="connexion__formulaire" id="formulaire-connexion" method="post">
-        <div class="champ">
-          <label class="champ__libelle" for="username">Nom d’utilisateur</label>
-          <input class="champ__saisie" id="username" name="username" type="text" autocomplete="username" required autofocus />
-        </div>
+    <main class="catalogue">
+      <h1 class="catalogue__titre">Catalogue</h1>
 
-        <div class="champ">
-          <label class="champ__libelle" for="password">Mot de passe</label>
-          <input class="champ__saisie" id="password" name="password" type="password" autocomplete="current-password" required />
-        </div>
-
-        <!-- Le message, caché au début -->
-        <p class="message message--erreur" id="message-connexion" role="alert" hidden></p>
-
-        <button class="bouton bouton--principal" type="submit">Se connecter</button>
-      </form>
+      <p class="message message--info" id="message-catalogue" role="status">Chargement des objets…</p>
+      <ul class="catalogue__liste" id="liste-objets"></ul>
     </main>
+
+    <!-- Le modèle : on le copie pour chaque objet -->
+    <template id="modele-objet">
+      <li class="objet">
+        <h2 class="objet__nom"></h2>
+        <p class="objet__prix"></p>
+      </li>
+    </template>
   </body>
 </html>

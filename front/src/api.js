@@ -1,7 +1,7 @@
-// Les adresses du back
 const ROUTES = {
   csrf: '/api/csrf',
-  login: '/login',
+  login: '/api/auth/login',
+  moi: '/api/auth/me',
   objets: '/api/objet',
   creationObjet: '/api/objet/create',
 };
@@ -12,10 +12,8 @@ const METHODES_SANS_CSRF = ['GET', 'HEAD', 'OPTIONS'];
 // Une erreur qu’on peut montrer à l’écran
 export class ApiError extends Error {}
 
-// L’erreur quand il faut se reconnecter
 export class SessionExpireeError extends ApiError {}
 
-// Cherche un cookie par son nom
 function lireCookie(nom) {
   const cookie = document.cookie.split('; ').find((c) => c.startsWith(`${nom}=`));
   return cookie ? decodeURIComponent(cookie.slice(nom.length + 1)) : null;
@@ -26,7 +24,6 @@ async function appeler(url, options) {
   try {
     return await fetch(url, { ...options, credentials: 'same-origin' });
   } catch (erreur) {
-    // Le serveur ne répond pas
     throw new ApiError('Impossible de joindre le serveur. Vérifiez votre connexion.', { cause: erreur });
   }
 }
@@ -34,10 +31,8 @@ async function appeler(url, options) {
 // Donne le jeton qui protège nos demandes
 async function obtenirJetonCsrf() {
   const jeton = lireCookie('XSRF-TOKEN');
-  // On a déjà le jeton
   if (jeton) return jeton;
 
-  // Sinon, on le demande au back
   const reponse = await appeler(ROUTES.csrf);
   if (!reponse.ok || reponse.redirected) {
     throw new ApiError('Le serveur ne répond pas correctement. Réessayez plus tard.');
@@ -45,12 +40,10 @@ async function obtenirJetonCsrf() {
   return (await reponse.json()).token;
 }
 
-// Prépare la demande
 async function requete(url, options = {}) {
   const methode = options.method ?? 'GET';
   const headers = new Headers(options.headers);
 
-  // On ajoute le jeton si besoin
   if (!METHODES_SANS_CSRF.includes(methode)) {
     headers.set('X-XSRF-TOKEN', await obtenirJetonCsrf());
   }
@@ -58,7 +51,6 @@ async function requete(url, options = {}) {
   return appeler(url, { ...options, headers });
 }
 
-// Lit le message d’erreur du back
 async function lireMessage(reponse) {
   try {
     return (await reponse.json()).message;
@@ -67,7 +59,6 @@ async function lireMessage(reponse) {
   }
 }
 
-// Regarde si la réponse est bonne
 async function verifier(reponse) {
   // 401 : pas connecté
   if (reponse.status === 401 || reponse.redirected) {
@@ -77,11 +68,9 @@ async function verifier(reponse) {
   if (reponse.status === 403) {
     throw new ApiError('Accès refusé : vous n’avez pas les droits nécessaires.');
   }
-  // 500 et plus : le serveur a un problème
   if (reponse.status >= 500) {
     throw new ApiError('Le serveur a rencontré un problème. Réessayez plus tard.');
   }
-  // Autre erreur : on montre le message du back
   if (!reponse.ok) {
     throw new ApiError((await lireMessage(reponse)) || 'La demande est invalide.');
   }
@@ -92,25 +81,34 @@ async function verifier(reponse) {
 export async function seConnecter(username, password) {
   const reponse = await requete(ROUTES.login, {
     method: 'POST',
-    body: new URLSearchParams({ username, password }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
   });
 
   // Mauvais nom ou mauvais mot de passe
   if (reponse.status === 401) return false;
-  // Le back change de page : on regarde s’il y a une erreur
-  if (reponse.redirected) return !new URL(reponse.url).searchParams.has('error');
   if (reponse.status === 403) throw new ApiError('Connexion refusée. Rechargez la page, puis réessayez.');
   if (!reponse.ok) throw new ApiError('La connexion est indisponible. Réessayez plus tard.');
   return true;
 }
 
-// Demande la liste des objets
+// Donne l’utilisateur connecté, ou null si personne n’est connecté
+export async function chargerUtilisateur() {
+  const reponse = await requete(ROUTES.moi);
+  if (reponse.status === 401) return null;
+  await verifier(reponse);
+  return reponse.json();
+}
+
+export function estAdmin(utilisateur) {
+  return Boolean(utilisateur?.roles.includes('ROLE_ADMIN'));
+}
+
 export async function chargerObjets() {
   const reponse = await verifier(await requete(ROUTES.objets));
   return reponse.json();
 }
 
-// Envoie un nouvel objet
 export async function creerObjet(objet) {
   await verifier(
     await requete(ROUTES.creationObjet, {
