@@ -13,4 +13,6 @@ public interface CommandeRepository extends JpaRepository<Commande, Long>
     Optional<Commande> findWithLignesById(Long id);
 
     void deleteById(Long id);
+
+    List<Commande> findByUtilisateurUsername(String username);
 }

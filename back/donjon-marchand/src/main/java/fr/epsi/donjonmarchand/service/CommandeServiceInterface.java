@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CommandeServiceInterface {
-    List<CommandeDto> getAll();
-    CommandeDto create(CommandeCreationDto dto);
-    Optional<CommandeDto> getById(Long id);
     void delete(Long id);
     CommandeDto updateStatut(Long id, Statut statut);
+    List<CommandeDto> getAll(String username, boolean admin);
+    Optional<CommandeDto> getById(Long id, String username, boolean admin);
+    CommandeDto create(CommandeCreationDto dto, String username);
 }

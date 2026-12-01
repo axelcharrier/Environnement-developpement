@@ -26,6 +26,14 @@ public class Commande {
     @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LigneCommande> ligneCommande = new ArrayList<>();
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_utilisateur", nullable = false, updatable = false)
+    private Utilisateur utilisateur;
+
+    public Utilisateur getUtilisateur() { return utilisateur; }
+
+    public void setUtilisateur(Utilisateur utilisateur) { this.utilisateur = utilisateur; }
+
     public Long getId() {
         return id;
     }

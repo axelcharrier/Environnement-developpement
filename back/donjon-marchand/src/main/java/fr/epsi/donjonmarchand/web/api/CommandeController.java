@@ -7,6 +7,7 @@ import fr.epsi.donjonmarchand.service.dto.CommandeDto;
 import fr.epsi.donjonmarchand.service.dto.StatutDto;
 import fr.epsi.donjonmarchand.service.dto.creation.CommandeCreationDto;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -15,36 +16,42 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/commande")
 public class CommandeController {
-    private final CommandeServiceInterface commandeServiceInterface;
+    private final CommandeServiceInterface commandeService;
 
-    CommandeController(CommandeServiceInterface commandeServiceInterface) {
-        this.commandeServiceInterface = commandeServiceInterface;
+    CommandeController(CommandeServiceInterface commandeService) {
+        this.commandeService = commandeService;
     }
 
     @GetMapping
-    List<CommandeDto> getAll() {
-        return commandeServiceInterface.getAll();
+    List<CommandeDto> getAll(Authentication auth) {
+        return commandeService.getAll(auth.getName(), estAdmin(auth));
     }
 
     @GetMapping("/{id}")
-    CommandeDto getById(@PathVariable Long id) {
-        return commandeServiceInterface.getById(id)
+    CommandeDto getById(@PathVariable("id") Long id, Authentication auth) {
+        return commandeService.getById(id, auth.getName(), estAdmin(auth))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Commande introuvable : " + id));
     }
 
-    @PostMapping("/create")
-    CommandeDto create(@RequestBody CommandeCreationDto commande){
-        return commandeServiceInterface.create(commande);
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    CommandeDto creer(@RequestBody CommandeCreationDto dto, Authentication auth) {
+        return commandeService.create(dto, auth.getName());
     }
 
     @DeleteMapping("/{id}/delete")
     void delete(@PathVariable Long id){
-        commandeServiceInterface.delete(id);
+        commandeService.delete(id);
     }
 
     @PatchMapping("/{id}/update-statut")
     CommandeDto updateStatut(@PathVariable("id") Long id, @RequestBody StatutDto dto){
-        return commandeServiceInterface.updateStatut(id, dto.statut());
+        return commandeService.updateStatut(id, dto.statut());
+    }
+
+    private boolean estAdmin(Authentication auth) {
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 }
