@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Catalogue · Donjon Marchand</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/catalogue.js"></script>
+  </head>
+  <body class="page">
+    <!-- Le haut de la page -->
+    <header class="entete">
+      <p class="entete__marque">Donjon Marchand</p>
+    </header>
+
+    <main class="catalogue">
+      <h1 class="catalogue__titre">Catalogue</h1>
+
+      <!-- Pour ajouter un objet -->
+      <section class="ajout" aria-labelledby="titre-ajout">
+        <h2 class="ajout__titre" id="titre-ajout">Ajouter un objet</h2>
+
+        <!-- novalidate : c’est le back qui vérifie -->
+        <form class="ajout__formulaire" id="formulaire-objet" method="post" novalidate>
+          <div class="champ">
+            <label class="champ__libelle" for="nom">Nom</label>
+            <input class="champ__saisie" id="nom" name="nom" type="text" autocomplete="off" />
+          </div>
+
+          <div class="champ">
+            <label class="champ__libelle" for="prix">Prix</label>
+            <input class="champ__saisie" id="prix" name="prix" type="number" />
+          </div>
+
+          <button class="bouton bouton--principal" type="submit">Ajouter</button>
+        </form>
+
+        <!-- Le message, caché au début -->
+        <p class="message" id="message-ajout" role="alert" hidden></p>
+      </section>
+
+      <!-- La liste des objets -->
+      <p class="message message--info" id="message-catalogue" role="status">Chargement des objets…</p>
+      <ul class="catalogue__liste" id="liste-objets"></ul>
+    </main>
+
+    <!-- Le modèle : on le copie pour chaque objet -->
+    <template id="modele-objet">
+      <li class="objet">
+        <h2 class="objet__nom"></h2>
+        <p class="objet__prix"></p>
+      </li>
+    </template>
+  </body>
+</html>

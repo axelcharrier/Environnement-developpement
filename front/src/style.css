@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+
+@layer components {
+  /* La page */
+  .page {
+    @apply min-h-screen bg-stone-100 text-stone-900 antialiased;
+  }
+
+  .page--centree {
+    @apply flex items-center justify-center p-4;
+  }
+
+  /* Le haut de la page */
+  .entete {
+    @apply bg-stone-900 px-6 py-4 text-amber-100;
+  }
+
+  .entete__marque {
+    @apply mx-auto max-w-5xl text-lg font-semibold;
+  }
+
+  /* Le bloc de connexion */
+  .connexion {
+    @apply w-full max-w-sm rounded-lg border border-stone-200 bg-white p-8 shadow-sm;
+  }
+
+  .connexion__titre {
+    @apply mb-6 text-center text-2xl font-bold;
+  }
+
+  .connexion__formulaire {
+    @apply flex flex-col gap-4;
+  }
+
+  /* Un champ à remplir */
+  .champ {
+    @apply flex flex-col gap-1;
+  }
+
+  .champ__libelle {
+    @apply text-sm font-medium text-stone-700;
+  }
+
+  .champ__saisie {
+    @apply rounded-md border border-stone-400 px-3 py-2 focus:border-amber-700 focus:outline-2 focus:outline-amber-700;
+  }
+
+  /* Un bouton */
+  .bouton {
+    @apply cursor-pointer rounded-md px-4 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .bouton--principal {
+    @apply bg-amber-800 text-white hover:bg-amber-900 focus-visible:outline-amber-800;
+  }
+
+  /* Un message */
+  .message {
+    @apply rounded-md px-3 py-2 text-sm wrap-break-word;
+  }
+
+  .message--info {
+    @apply bg-stone-200 text-stone-700;
+  }
+
+  .message--succes {
+    @apply bg-green-50 text-green-800;
+  }
+
+  .message--erreur {
+    @apply bg-red-50 text-red-800;
+  }
+
+  /* Le bloc pour ajouter un objet */
+  .ajout {
+    @apply mb-8 flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-5 shadow-sm;
+  }
+
+  .ajout__titre {
+    @apply text-lg font-semibold;
+  }
+
+  .ajout__formulaire {
+    @apply grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end;
+  }
+
+  /* La liste des objets */
+  .catalogue {
+    @apply mx-auto max-w-5xl px-6 py-8;
+  }
+
+  .catalogue__titre {
+    @apply mb-6 text-3xl font-bold;
+  }
+
+  .catalogue__liste {
+    @apply grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  /* Un objet */
+  .objet {
+    @apply rounded-lg border border-stone-200 bg-white p-5 shadow-sm;
+  }
+
+  .objet__nom {
+    @apply text-lg font-semibold wrap-break-word;
+  }
+
+  .objet__prix {
+    @apply mt-2 font-medium text-amber-800;
+  }
+}
