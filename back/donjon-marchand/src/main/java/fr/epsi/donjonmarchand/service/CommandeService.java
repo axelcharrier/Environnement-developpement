@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import fr.epsi.donjonmarchand.domain.Statut;
 
+import javax.swing.text.html.Option;
 import java.util.List;
 import java.util.Optional;
 
@@ -68,6 +69,19 @@ public class CommandeService implements CommandeServiceInterface {
     @Override
     public void delete(Long id) { commandeRepository.deleteById(id); }
 
+    @Transactional
+    @Override
+    public CommandeDto updateStatut(Long id, Statut statut) {
+        if (statut == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le statut est obligatoire");
+        }
+        Commande commande = commandeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Commande introuvable : " + id));
+
+        commande.setStatut(statut); // enregistré automatiquement à la fin de la transaction
+        return CommandeDto.of(commande);
+    }
 }
 
 

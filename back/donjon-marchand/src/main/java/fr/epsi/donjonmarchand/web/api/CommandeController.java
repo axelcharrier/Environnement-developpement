@@ -1,8 +1,10 @@
 package fr.epsi.donjonmarchand.web.api;
 
 import fr.epsi.donjonmarchand.domain.Commande;
+import fr.epsi.donjonmarchand.domain.Statut;
 import fr.epsi.donjonmarchand.service.CommandeServiceInterface;
 import fr.epsi.donjonmarchand.service.dto.CommandeDto;
+import fr.epsi.donjonmarchand.service.dto.StatutDto;
 import fr.epsi.donjonmarchand.service.dto.creation.CommandeCreationDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -39,5 +41,10 @@ public class CommandeController {
     @DeleteMapping("/{id}/delete")
     void delete(@PathVariable Long id){
         commandeServiceInterface.delete(id);
+    }
+
+    @PatchMapping("/{id}/update-statut")
+    CommandeDto updateStatut(@PathVariable("id") Long id, @RequestBody StatutDto dto){
+        return commandeServiceInterface.updateStatut(id, dto.statut());
     }
 }
