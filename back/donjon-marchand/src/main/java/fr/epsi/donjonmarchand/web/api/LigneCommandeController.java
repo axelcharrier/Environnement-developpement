@@ -17,14 +17,9 @@ public class LigneCommandeController {
         this.ligneCommandeServiceInterface = ligneCommandeServiceInterface;
     }
 
-    @GetMapping
-    List<LigneCommandeDto> getAll() {
-        return ligneCommandeServiceInterface.getAll();
-    }
-
     @GetMapping("/{id}")
     List<LigneCommandeDto> getByCommande(@PathVariable Long id){
-        List<LigneCommandeDto> lignes = ligneCommandeServiceInterface.getByCommande(id);
+        List<LigneCommandeDto> lignes = ligneCommandeServiceInterface.getByCommandeId(id);
         if (lignes.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cette commande n'a aucune ligne ou n'existe pas : " + id);
         }
