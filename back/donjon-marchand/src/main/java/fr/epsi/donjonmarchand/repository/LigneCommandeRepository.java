@@ -1,6 +1,5 @@
 package fr.epsi.donjonmarchand.repository;
 
-import fr.epsi.donjonmarchand.domain.Commande;
 import fr.epsi.donjonmarchand.domain.LigneCommande;
 import org.springframework.data.jpa.repository.JpaRepository;
 

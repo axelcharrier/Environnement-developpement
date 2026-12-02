@@ -67,14 +67,14 @@ public class CommandeController {
     }
 
     @GetMapping("/{id}/ligne/{idLigne}")
-    Optional<LigneCommandeDto> getSpecificLigneByCommandeId(@PathVariable("id") Long id, @PathVariable("idLigne") Long idLigne, Authentication auth) {
+    LigneCommandeDto getSpecificLigneByCommandeId(@PathVariable("id") Long id, @PathVariable("idLigne") Long idLigne, Authentication auth) {
         Optional<CommandeDto> commande = commandeService.getById(id, auth.getName(), estAdmin(auth));
 
         if (commande.isPresent()) {
-            LigneCommandeDto ligne = commande.get().lignes().stream()
+            return commande.get().lignes().stream()
                     .filter(l -> l.id().equals(idLigne))
                     .findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException("Ligne introuvable : " + idLigne));
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ligne introuvable : " + idLigne));
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commande introuvable : " + id);
     }
