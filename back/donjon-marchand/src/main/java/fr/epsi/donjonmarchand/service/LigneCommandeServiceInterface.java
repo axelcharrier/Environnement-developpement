@@ -7,6 +7,5 @@ import java.util.List;
 
 public interface LigneCommandeServiceInterface {
     List<LigneCommandeDto> getAll();
-    List<LigneCommandeDto> getByCommande(Long id);
     void delete(Long id);
 }
