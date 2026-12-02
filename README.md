@@ -30,9 +30,10 @@ Projet **Donjon Marchand**, composé d'une API backend et d'une application fron
 | Outil        | Utilisé par | Remarque                                                                 |
 |--------------|-------------|--------------------------------------------------------------------------|
 | **JDK 25**   | Backend     | `java -version` doit afficher 25                                         |
-| Maven        | Backend     | Non nécessaire : le wrapper `mvnw` télécharge la bonne version            |
+| Maven        | Backend     | Non nécessaire : le wrapper `mvnw` télécharge la bonne version           |
 | **Node.js**  | Frontend    | Version 20.19 ou plus (branche 20), ou 22.12 et plus                     |
 | npm          | Frontend    | Installé avec Node.js                                                    |
+| docker       | Both        | Version récente                                                          |
 
 Si plusieurs JDK sont installés (macOS) :
 
@@ -44,22 +45,12 @@ Un accès Internet est nécessaire lors du premier build (téléchargement des d
 
 ## Démarrage rapide
 
-Lancer chaque partie dans un terminal séparé, depuis la racine du dépôt.
+Lancer toute l'application avec docker.
 
-```bash
-# Backend
-cd back/donjon-marchand
-./mvnw spring-boot:run
+``` bash
+cd la-racine du projet
+docker compose up -d 
 ```
-
-```bash
-# Frontend
-cd front
-cp .env.example .env
-npm install
-npm run dev
-```
-
 ---
 
 ## Backend
