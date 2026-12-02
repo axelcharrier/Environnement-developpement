@@ -40,8 +40,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/objet/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/objet/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/commande/*/update-statut").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/commande/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/ligne-commande/*/delete").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/commande").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/commande/*/delete").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/commande/*/ligne/*/delete").hasRole("ADMIN")
                         // tout le reste : il faut être connecté
                         .anyRequest().authenticated())
                 // non connecté : 401 au lieu d'une redirection vers une page de login
