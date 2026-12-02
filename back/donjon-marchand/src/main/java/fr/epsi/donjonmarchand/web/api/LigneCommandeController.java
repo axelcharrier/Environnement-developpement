@@ -33,7 +33,7 @@ public class LigneCommandeController {
     }
 
     @DeleteMapping("/{id}/delete")
-    void delete(@RequestBody Long id){
+    void delete(@PathVariable Long id){
         ligneCommandeServiceInterface.delete(id);
     }
 }
