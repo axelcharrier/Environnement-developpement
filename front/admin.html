@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Administration · Donjon Marchand</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/admin.js"></script>
+  </head>
+  <body class="page">
+    <header class="entete">
+      <div class="entete__contenu">
+        <a class="entete__marque" href="/">Donjon Marchand</a>
+        <nav class="entete__menu" aria-label="Menu">
+          <span id="menu-utilisateur" hidden></span>
+          <a class="entete__lien" id="menu-admin" href="/admin.html" hidden>Administration</a>
+          <a class="entete__lien" id="menu-connexion" href="/connexion.html" hidden>Se connecter</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="admin">
+      <h1 class="admin__titre">Administration</h1>
+
+      <p class="message message--info" id="message-admin" role="status">Chargement…</p>
+
+      <!-- Caché si on n’est pas admin -->
+      <section class="ajout" id="section-ajout" aria-labelledby="titre-ajout" hidden>
+        <h2 class="ajout__titre" id="titre-ajout">Ajouter un objet</h2>
+
+        <!-- novalidate : le navigateur ne bloque pas, c’est le back qui doit vérifier -->
+        <form class="ajout__formulaire" id="formulaire-objet" method="post" novalidate>
+          <div class="champ">
+            <label class="champ__libelle" for="nom">Nom</label>
+            <input class="champ__saisie" id="nom" name="nom" type="text" autocomplete="off" />
+          </div>
+
+          <div class="champ">
+            <label class="champ__libelle" for="prix">Prix</label>
+            <input class="champ__saisie" id="prix" name="prix" type="number" />
+          </div>
+
+          <button class="bouton bouton--principal" type="submit">Ajouter</button>
+        </form>
+
+        <p class="message" id="message-ajout" role="alert" hidden></p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Catalogue · Donjon Marchand</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/catalogue.js"></script>
+  </head>
+  <body class="page">
+    <header class="entete">
+      <div class="entete__contenu">
+        <a class="entete__marque" href="/">Donjon Marchand</a>
+        <nav class="entete__menu" aria-label="Menu">
+          <span id="menu-utilisateur" hidden></span>
+          <a class="entete__lien" id="menu-admin" href="/admin.html" hidden>Administration</a>
+          <a class="entete__lien" id="menu-connexion" href="/connexion.html" hidden>Se connecter</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="catalogue">
+      <h1 class="catalogue__titre">Catalogue</h1>
+
+      <p class="message message--info" id="message-catalogue" role="status">Chargement des objets…</p>
+      <ul class="catalogue__liste" id="liste-objets"></ul>
+    </main>
+
+    <!-- Le modèle : on le copie pour chaque objet -->
+    <template id="modele-objet">
+      <li class="objet">
+        <h2 class="objet__nom"></h2>
+        <p class="objet__prix"></p>
+      </li>
+    </template>
+  </body>
+</html>

@@ -23,7 +23,7 @@ Projet **Donjon Marchand**, composé d'une API backend et d'une application fron
 | Partie   | Dossier                | Stack                         | URL locale par défaut     |
 |----------|------------------------|-------------------------------|---------------------------|
 | Backend  | `back/donjon-marchand` | Java 25 · Spring Boot 4.0.0   | http://localhost:8080     |
-| Frontend | `front/`               | _à compléter_                 | _à compléter_             |
+| Frontend | `front/`               | HTML · JavaScript · Tailwind CSS 4 | http://localhost:5173 |
 
 ## Prérequis
 
@@ -31,7 +31,8 @@ Projet **Donjon Marchand**, composé d'une API backend et d'une application fron
 |--------------|-------------|--------------------------------------------------------------------------|
 | **JDK 25**   | Backend     | `java -version` doit afficher 25                                         |
 | Maven        | Backend     | Non nécessaire : le wrapper `mvnw` télécharge la bonne version            |
-| _à compléter_| Frontend    | Ex. Node.js / gestionnaire de paquets selon la stack choisie             |
+| **Node.js**  | Frontend    | Version 20.19 ou plus (branche 20), ou 22.12 et plus                     |
+| npm          | Frontend    | Installé avec Node.js                                                    |
 
 Si plusieurs JDK sont installés (macOS) :
 
@@ -54,7 +55,9 @@ cd back/donjon-marchand
 ```bash
 # Frontend
 cd front
-# commandes d'installation et de lancement à compléter
+cp .env.example .env
+npm install
+npm run dev
 ```
 
 ---
@@ -172,30 +175,97 @@ back/donjon-marchand/
 
 ## Frontend
 
-> 🚧 Le frontend n'est pas encore initialisé. Compléter cette section une fois le projet créé dans `front/`.
+Site en **HTML**, **JavaScript** et **Tailwind CSS**, sans framework JavaScript.
 
 ### Stack technique
 
-| Élément         | Version / Détail |
-|-----------------|------------------|
-| Framework       | _à compléter_    |
-| Langage         | _à compléter_    |
-| Build / Dev     | _à compléter_    |
+| Élément         | Version / Détail                                      |
+|-----------------|-------------------------------------------------------|
+| Langage         | HTML et JavaScript (modules ES)                       |
+| Framework JS    | Aucun                                                 |
+| CSS             | Tailwind CSS 4, classes nommées avec la méthode BEM   |
+| Build / Dev     | Vite 8                                                |
 
 ### Installation et lancement
 
 ```bash
 cd front
-# installer les dépendances
-# lancer le serveur de développement
+cp .env.example .env          # à faire une seule fois
+npm install                   # installe les dépendances
+npm run dev                   # démarre sur http://localhost:5173
 ```
+
+Le backend doit être lancé pour voir les objets et se connecter.
 
 ### Configuration
 
-- URL de l'API backend : `http://localhost:8080` (à exposer via une variable d'environnement, ex. `.env`).
+Le fichier `.env` n'est pas envoyé sur Git. Le modèle à copier est `.env.example`.
+
+| Variable   | Rôle                    | Exemple                 |
+|------------|-------------------------|-------------------------|
+| `BACK_URL` | L'adresse du backend    | `http://localhost:8080` |
+
+### Pages
+
+| Page           | Adresse           | Accès                 | Contenu                                        |
+|----------------|-------------------|-----------------------|------------------------------------------------|
+| Catalogue      | `/`               | Tout le monde         | La liste des objets et leur prix               |
+| Connexion      | `/connexion.html` | Tout le monde         | Le formulaire de connexion                     |
+| Administration | `/admin.html`     | Admins (`ROLE_ADMIN`) | Le formulaire pour ajouter un objet            |
+
+Le menu change selon l'utilisateur : le lien « Administration » est visible seulement pour un admin.
+
+### Appels à l'API
+
+| Action                        | Appel                     |
+|-------------------------------|---------------------------|
+| Se connecter                  | `POST /api/auth/login`    |
+| Savoir qui est connecté       | `GET /api/auth/me`        |
+| Récupérer le jeton CSRF       | `GET /api/csrf`           |
+| Afficher le catalogue         | `GET /api/objet`          |
+| Ajouter un objet (admin)      | `POST /api/objet/create`  |
+
+En développement, Vite envoie les appels `/api` au backend : pour le navigateur, tout vient de `http://localhost:5173`.
+
+### Session et sécurité
+
+- **Session** : le backend garde la session avec un cookie. Les appels se font avec `fetch` et envoient les cookies.
+- **CSRF** : le jeton est lu dans le cookie `XSRF-TOKEN`, puis envoyé dans l'en-tête `X-XSRF-TOKEN` pour les appels qui modifient des données. Si le cookie n'existe pas, le jeton est demandé à `/api/csrf`.
+- **XSS** : le nom et le prix des objets sont affichés avec `textContent`, jamais avec `innerHTML`.
+- **Droits** : le front cache le formulaire d'ajout aux non-admins, mais c'est le backend qui bloque vraiment.
+
+| Réponse du backend | Ce que fait le front                                                        |
+|--------------------|-----------------------------------------------------------------------------|
+| 401 à la connexion | Affiche « Nom d'utilisateur ou mot de passe incorrect »                     |
+| 401 ailleurs       | Va à la page de connexion (sauf pour le menu : il affiche « Se connecter ») |
+| 403                | Affiche un message de refus                                                 |
+| Autre 4xx          | Affiche le message du backend s'il y en a un, sinon un message simple       |
+| 5xx                | Affiche « réessayez plus tard »                                             |
+
+### Structure
+
+```
+front/
+├── index.html           # Page catalogue (accueil)
+├── connexion.html       # Page de connexion
+├── admin.html           # Page d'administration
+├── .env.example         # Modèle du fichier .env
+├── vite.config.js       # Configuration de Vite
+├── package.json         # Dépendances et commandes
+└── src/
+    ├── api.js           # Appels au backend, jeton CSRF, erreurs
+    ├── catalogue.js     # Affiche les objets
+    ├── connexion.js     # Gère le formulaire de connexion
+    ├── admin.js         # Gère l'ajout d'un objet
+    ├── entete.js        # Affiche le bon menu
+    ├── message.js       # Affiche les messages
+    └── style.css        # Styles Tailwind (BEM)
+```
 
 ### Commandes utiles
 
-| Commande       | Description   |
-|----------------|---------------|
-| _à compléter_  | _à compléter_ |
+| Commande        | Description                                     |
+|-----------------|-------------------------------------------------|
+| `npm install`   | Installe les dépendances                        |
+| `npm run dev`   | Lance le serveur de développement               |
+| `npm run build` | Prépare le site pour la mise en ligne (`dist/`) |
