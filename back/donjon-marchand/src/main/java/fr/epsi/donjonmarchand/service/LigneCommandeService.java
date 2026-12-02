@@ -25,12 +25,6 @@ public class LigneCommandeService implements LigneCommandeServiceInterface {
         return ligneCommandeRepository.findAll().stream().map(LigneCommandeDto::of).toList();
     }
 
-    @Transactional(readOnly = true)
-    @Override
-    public List<LigneCommandeDto> getByCommande(Long id) {
-        return ligneCommandeRepository.findByCommande(id).stream().map(LigneCommandeDto::of).toList();
-    }
-
     @Transactional
     @Override
     public void delete(Long id){
