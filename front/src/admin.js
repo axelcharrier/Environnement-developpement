@@ -1,6 +1,6 @@
 import { chargerUtilisateur, creerObjet, estAdmin } from './api.js';
 import { afficherMenu } from './entete.js';
-import { afficherMessage, masquerMessage, traiterErreur } from './message.js';
+import { afficherMessage, allerALaConnexion, masquerMessage, traiterErreur } from './message.js';
 
 const messageAdmin = document.querySelector('#message-admin');
 const sectionAjout = document.querySelector('#section-ajout');
@@ -13,11 +13,11 @@ async function ouvrirPage() {
     const utilisateur = await chargerUtilisateur();
 
     if (!utilisateur) {
-      window.location.replace('/connexion.html?session=expiree');
+      allerALaConnexion();
       return;
     }
 
-    afficherMenu(utilisateur);
+    afficherMenu(utilisateur, messageAdmin);
 
     // Pas admin : on cache le formulaire (le back bloque aussi)
     if (!estAdmin(utilisateur)) {

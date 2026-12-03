@@ -19,10 +19,16 @@ export function texteErreur(erreur) {
   return 'Une erreur inattendue est survenue. Réessayez plus tard.';
 }
 
+// Va à la connexion, puis revient sur cette page une fois connecté
+export function allerALaConnexion() {
+  const retour = encodeURIComponent(window.location.pathname);
+  window.location.replace(`/connexion.html?session=expiree&retour=${retour}`);
+}
+
 export function traiterErreur(erreur, element) {
   // Pas connecté : on va à la connexion
   if (erreur instanceof SessionExpireeError) {
-    window.location.replace('/connexion.html?session=expiree');
+    allerALaConnexion();
     return;
   }
   afficherMessage(element, texteErreur(erreur), 'erreur');

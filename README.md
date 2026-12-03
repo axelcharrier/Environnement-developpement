@@ -190,16 +190,16 @@ Site en **HTML**, **JavaScript** et **Tailwind CSS**, sans framework JavaScript.
 
 ```bash
 cd front
-cp .env.example .env          # à faire une seule fois
+cp .env.example .env          # à faire une seule fois, puis remplir BACK_URL
 npm install                   # installe les dépendances
 npm run dev                   # démarre sur http://localhost:5173
 ```
 
-Le backend doit être lancé pour voir les objets et se connecter.
+Le backend doit être lancé pour voir les objets et se connecter. Il crée deux comptes de test : `admin` / `admin` et `client` / `client`.
 
 ### Configuration
 
-Le fichier `.env` n'est pas envoyé sur Git. Le modèle à copier est `.env.example`.
+Le fichier `.env` n'est pas envoyé sur Git. Le modèle à copier est `.env.example`, où la valeur est vide.
 
 | Variable   | Rôle                    | Exemple                 |
 |------------|-------------------------|-------------------------|
@@ -209,21 +209,26 @@ Le fichier `.env` n'est pas envoyé sur Git. Le modèle à copier est `.env.exam
 
 | Page           | Adresse           | Accès                 | Contenu                                        |
 |----------------|-------------------|-----------------------|------------------------------------------------|
-| Catalogue      | `/`               | Tout le monde         | La liste des objets et leur prix               |
+| Catalogue      | `/`               | Tout le monde         | La liste des objets, et l'ajout au panier      |
+| Panier         | `/panier.html`    | Tout le monde         | Les quantités, le total et l'envoi de la commande (il faut être connecté) |
 | Connexion      | `/connexion.html` | Tout le monde         | Le formulaire de connexion                     |
 | Administration | `/admin.html`     | Admins (`ROLE_ADMIN`) | Le formulaire pour ajouter un objet            |
 
-Le menu change selon l'utilisateur : le lien « Administration » est visible seulement pour un admin.
+Le menu change selon l'utilisateur : « Se connecter » ou « Se déconnecter », et le lien « Administration » seulement pour un admin. Le lien « Panier » montre le nombre d'objets.
+
+Le panier est gardé dans le navigateur (`localStorage`) : il reste après un rechargement ou une connexion. Il est vidé après une commande ou une déconnexion. Les noms et les prix sont toujours relus depuis le backend.
 
 ### Appels à l'API
 
 | Action                        | Appel                     |
 |-------------------------------|---------------------------|
 | Se connecter                  | `POST /api/auth/login`    |
+| Se déconnecter                | `POST /api/auth/logout`   |
 | Savoir qui est connecté       | `GET /api/auth/me`        |
 | Récupérer le jeton CSRF       | `GET /api/csrf`           |
 | Afficher le catalogue         | `GET /api/objet`          |
 | Ajouter un objet (admin)      | `POST /api/objet/create`  |
+| Envoyer une commande          | `POST /api/commande`      |
 
 En développement, Vite envoie les appels `/api` au backend : pour le navigateur, tout vient de `http://localhost:5173`.
 
@@ -233,11 +238,12 @@ En développement, Vite envoie les appels `/api` au backend : pour le navigateur
 - **CSRF** : le jeton est lu dans le cookie `XSRF-TOKEN`, puis envoyé dans l'en-tête `X-XSRF-TOKEN` pour les appels qui modifient des données. Si le cookie n'existe pas, le jeton est demandé à `/api/csrf`.
 - **XSS** : le nom et le prix des objets sont affichés avec `textContent`, jamais avec `innerHTML`.
 - **Droits** : le front cache le formulaire d'ajout aux non-admins, mais c'est le backend qui bloque vraiment.
+- **Retour après connexion** : la page de connexion renvoie seulement vers les pages du site (`/`, `/panier.html`, `/admin.html`), jamais vers un autre site.
 
 | Réponse du backend | Ce que fait le front                                                        |
 |--------------------|-----------------------------------------------------------------------------|
 | 401 à la connexion | Affiche « Nom d'utilisateur ou mot de passe incorrect »                     |
-| 401 ailleurs       | Va à la page de connexion (sauf pour le menu : il affiche « Se connecter ») |
+| 401 ailleurs       | Va à la page de connexion, puis revient sur la page (pour le menu : il affiche « Se connecter ») |
 | 403                | Affiche un message de refus                                                 |
 | Autre 4xx          | Affiche le message du backend s'il y en a un, sinon un message simple       |
 | 5xx                | Affiche « réessayez plus tard »                                             |
@@ -246,20 +252,24 @@ En développement, Vite envoie les appels `/api` au backend : pour le navigateur
 
 ```
 front/
-├── index.html           # Page catalogue (accueil)
-├── connexion.html       # Page de connexion
-├── admin.html           # Page d'administration
-├── .env.example         # Modèle du fichier .env
-├── vite.config.js       # Configuration de Vite
-├── package.json         # Dépendances et commandes
+├── index.html             # Page catalogue (accueil)
+├── panier.html            # Page panier
+├── connexion.html         # Page de connexion
+├── admin.html             # Page d'administration
+├── .env.example           # Modèle du fichier .env
+├── vite.config.js         # Configuration de Vite
+├── package.json           # Dépendances et commandes
 └── src/
-    ├── api.js           # Appels au backend, jeton CSRF, erreurs
-    ├── catalogue.js     # Affiche les objets
-    ├── connexion.js     # Gère le formulaire de connexion
-    ├── admin.js         # Gère l'ajout d'un objet
-    ├── entete.js        # Affiche le bon menu
-    ├── message.js       # Affiche les messages
-    └── style.css        # Styles Tailwind (BEM)
+    ├── api.js             # Appels au backend, jeton CSRF, erreurs
+    ├── catalogue.js       # Affiche les objets et les ajoute au panier
+    ├── panier.js          # Gère la page panier et envoie la commande
+    ├── contenu-panier.js  # Lit et enregistre le panier dans le navigateur
+    ├── connexion.js       # Gère le formulaire de connexion
+    ├── admin.js           # Gère l'ajout d'un objet
+    ├── entete.js          # Affiche le bon menu et gère la déconnexion
+    ├── message.js         # Affiche les messages
+    ├── prix.js            # Écrit les prix en pièces d'or
+    └── style.css          # Styles Tailwind (BEM)
 ```
 
 ### Commandes utiles

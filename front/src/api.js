@@ -1,9 +1,11 @@
 const ROUTES = {
   csrf: '/api/csrf',
   login: '/api/auth/login',
+  logout: '/api/auth/logout',
   moi: '/api/auth/me',
   objets: '/api/objet',
   creationObjet: '/api/objet/create',
+  commandes: '/api/commande',
 };
 
 // Ces demandes ne changent rien : pas besoin de jeton
@@ -92,6 +94,10 @@ export async function seConnecter(username, password) {
   return true;
 }
 
+export async function seDeconnecter() {
+  await verifier(await requete(ROUTES.logout, { method: 'POST' }));
+}
+
 // Donne l’utilisateur connecté, ou null si personne n’est connecté
 export async function chargerUtilisateur() {
   const reponse = await requete(ROUTES.moi);
@@ -117,4 +123,16 @@ export async function creerObjet(objet) {
       body: JSON.stringify(objet),
     }),
   );
+}
+
+// lignes : [{ objetId, quantite }]. Donne la commande créée par le back
+export async function envoyerCommande(lignes) {
+  const reponse = await verifier(
+    await requete(ROUTES.commandes, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lignes }),
+    }),
+  );
+  return reponse.json();
 }
