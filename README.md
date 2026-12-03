@@ -203,9 +203,11 @@ Le fichier `.env` n'est pas envoyé sur Git. Le modèle à copier est `.env.exam
 | Catalogue      | `/`               | Tout le monde         | La liste des objets, et l'ajout au panier      |
 | Panier         | `/panier.html`    | Tout le monde         | Les quantités, le total et l'envoi de la commande (il faut être connecté) |
 | Connexion      | `/connexion.html` | Tout le monde         | Le formulaire de connexion                     |
-| Administration | `/admin.html`     | Admins (`ROLE_ADMIN`) | Le formulaire pour ajouter un objet            |
+| Administration | `/admin.html`     | Admins (`ROLE_ADMIN`) | Le formulaire pour ajouter un objet, et la gestion des commandes |
 
 Le menu change selon l'utilisateur : « Se connecter » ou « Se déconnecter », et le lien « Administration » seulement pour un admin. Le lien « Panier » montre le nombre d'objets.
+
+Sur la page Administration, un admin voit toutes les commandes, des plus récentes aux plus anciennes : numéro, client, date, statut et total. Un clic sur une commande ouvre son détail : il peut changer son statut, supprimer une ligne, ou supprimer toute la commande. La dernière ligne d'une commande ne peut pas être supprimée seule : il faut supprimer la commande.
 
 Le panier est gardé dans le navigateur (`localStorage`) : il reste après un rechargement ou une connexion. Il est vidé après une commande ou une déconnexion. Les noms et les prix sont toujours relus depuis le backend.
 
@@ -220,6 +222,10 @@ Le panier est gardé dans le navigateur (`localStorage`) : il reste après un re
 | Afficher le catalogue         | `GET /api/objet`          |
 | Ajouter un objet (admin)      | `POST /api/objet/create`  |
 | Envoyer une commande          | `POST /api/commande`      |
+| Voir les commandes (admin : toutes) | `GET /api/commande` |
+| Changer le statut d'une commande (admin) | `PATCH /api/commande/{id}/update-statut` |
+| Supprimer une ligne d'une commande (admin) | `DELETE /api/commande/{id}/ligne/{idLigne}/delete` |
+| Supprimer une commande (admin) | `DELETE /api/commande/{id}/delete` |
 
 En développement, Vite envoie les appels `/api` au backend : pour le navigateur, tout vient de `http://localhost:5173`.
 
@@ -228,7 +234,7 @@ En développement, Vite envoie les appels `/api` au backend : pour le navigateur
 - **Session** : le backend garde la session avec un cookie. Les appels se font avec `fetch` et envoient les cookies.
 - **CSRF** : le jeton est lu dans le cookie `XSRF-TOKEN`, puis envoyé dans l'en-tête `X-XSRF-TOKEN` pour les appels qui modifient des données. Si le cookie n'existe pas, le jeton est demandé à `/api/csrf`.
 - **XSS** : le nom et le prix des objets sont affichés avec `textContent`, jamais avec `innerHTML`.
-- **Droits** : le front cache le formulaire d'ajout aux non-admins, mais c'est le backend qui bloque vraiment.
+- **Droits** : le front cache le formulaire d'ajout et les commandes aux non-admins, mais c'est le backend qui bloque vraiment.
 - **Retour après connexion** : la page de connexion renvoie seulement vers les pages du site (`/`, `/panier.html`, `/admin.html`), jamais vers un autre site.
 
 | Réponse du backend | Ce que fait le front                                                        |
@@ -256,7 +262,7 @@ front/
     ├── panier.js          # Gère la page panier et envoie la commande
     ├── contenu-panier.js  # Lit et enregistre le panier dans le navigateur
     ├── connexion.js       # Gère le formulaire de connexion
-    ├── admin.js           # Gère l'ajout d'un objet
+    ├── admin.js           # Gère l'ajout d'un objet et les commandes
     ├── entete.js          # Affiche le bon menu et gère la déconnexion
     ├── message.js         # Affiche les messages
     ├── prix.js            # Écrit les prix en pièces d'or
