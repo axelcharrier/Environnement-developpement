@@ -7,7 +7,7 @@ export default defineConfig(({ command, mode }) => {
 
   // Pas besoin de cette adresse pour le build
   if (command === 'serve' && !BACK_URL) {
-    throw new Error('BACK_URL est vide : copiez .env.example dans un fichier .env');
+    throw new Error('BACK_URL est vide : dans le fichier .env, mettez BACK_URL=http://localhost:8080');
   }
 
   return {
@@ -19,7 +19,7 @@ export default defineConfig(({ command, mode }) => {
       proxy: { '^/api/': { target: BACK_URL, changeOrigin: false } },
     },
     build: {
-      rolldownOptions: { input: ['index.html', 'connexion.html', 'admin.html'] },
+      rolldownOptions: { input: ['index.html', 'connexion.html', 'admin.html', 'panier.html'] },
     },
   };
 });

@@ -1,23 +1,34 @@
 import { chargerObjets, chargerUtilisateur } from './api.js';
-import { afficherMenu } from './entete.js';
+import { ajouterAuPanier, QUANTITE_MAX, quantiteDe } from './contenu-panier.js';
+import { afficherMenu, afficherNombrePanier } from './entete.js';
 import { afficherMessage, masquerMessage, traiterErreur } from './message.js';
+import { formaterPrix } from './prix.js';
 
 const liste = document.querySelector('#liste-objets');
 const modele = document.querySelector('#modele-objet');
 const messageCatalogue = document.querySelector('#message-catalogue');
 
-const formatNombre = new Intl.NumberFormat('fr-FR');
-
-function formaterPrix(prix) {
-  return `${formatNombre.format(prix)} ${prix > 1 ? 'pièces' : 'pièce'} d’or`;
+function afficherQuantite(element, quantite) {
+  if (quantite === 0) element.textContent = '';
+  else element.textContent = `Dans le panier : ${quantite}${quantite === QUANTITE_MAX ? ' (maximum)' : ''}`;
 }
 
 // Copie le modèle de index.html et met le nom et le prix dedans
-function construireObjet({ nom, prix }) {
+function construireObjet({ id, nom, prix }) {
   const element = modele.content.cloneNode(true);
   // textContent : on écrit du texte, jamais du code
   element.querySelector('.objet__nom').textContent = nom;
   element.querySelector('.objet__prix').textContent = formaterPrix(prix);
+
+  const quantite = element.querySelector('.objet__panier');
+  const bouton = element.querySelector('.objet__ajout');
+  bouton.setAttribute('aria-label', `Ajouter ${nom} au panier`);
+  afficherQuantite(quantite, quantiteDe(id));
+
+  bouton.addEventListener('click', () => {
+    afficherQuantite(quantite, ajouterAuPanier(id));
+    afficherNombrePanier();
+  });
   return element;
 }
 
@@ -35,10 +46,10 @@ async function afficherCatalogue() {
 
 async function chargerMenu() {
   try {
-    afficherMenu(await chargerUtilisateur());
+    afficherMenu(await chargerUtilisateur(), messageCatalogue);
   } catch {
     // Le catalogue doit marcher même si on ne sait pas qui est connecté
-    afficherMenu(null);
+    afficherMenu(null, messageCatalogue);
   }
 }
 

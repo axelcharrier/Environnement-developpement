@@ -29,6 +29,10 @@
     @apply underline underline-offset-4 hover:text-white;
   }
 
+  .entete__bouton {
+    @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
   .connexion {
     @apply w-full max-w-sm rounded-lg border border-stone-200 bg-white p-8 shadow-sm;
   }
@@ -63,6 +67,10 @@
 
   .bouton--principal {
     @apply bg-amber-800 text-white hover:bg-amber-900 focus-visible:outline-amber-800;
+  }
+
+  .bouton--secondaire {
+    @apply border border-stone-400 bg-white text-stone-800 hover:bg-stone-100 focus-visible:outline-stone-700;
   }
 
   .message {
@@ -114,7 +122,7 @@
   }
 
   .objet {
-    @apply rounded-lg border border-stone-200 bg-white p-5 shadow-sm;
+    @apply flex flex-col rounded-lg border border-stone-200 bg-white p-5 shadow-sm;
   }
 
   .objet__nom {
@@ -122,6 +130,74 @@
   }
 
   .objet__prix {
-    @apply mt-2 font-medium text-amber-800;
+    @apply mt-2 mb-4 font-medium text-amber-800;
+  }
+
+  .objet__ajout {
+    @apply mt-auto self-start;
+  }
+
+  .objet__panier {
+    @apply mt-2 min-h-5 text-sm text-stone-600;
+  }
+
+  .panier {
+    @apply mx-auto max-w-3xl px-6 py-8;
+  }
+
+  .panier__titre {
+    @apply mb-6 text-3xl font-bold;
+  }
+
+  .panier__contenu {
+    @apply mt-4 flex flex-col gap-4;
+  }
+
+  .panier__liste {
+    @apply flex flex-col gap-3;
+  }
+
+  .panier__resume {
+    @apply flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .panier__total {
+    @apply text-lg font-semibold;
+  }
+
+  .panier__aide {
+    @apply mt-1 text-sm text-stone-600;
+  }
+
+  .panier__actions {
+    @apply flex flex-wrap gap-3;
+  }
+
+  .panier__retour {
+    @apply mt-6 inline-block text-sm text-stone-600 underline underline-offset-4 hover:text-stone-900;
+  }
+
+  .ligne {
+    @apply grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 rounded-lg border border-stone-200 bg-white p-4 shadow-sm sm:grid-cols-[1fr_auto_8rem_auto];
+  }
+
+  .ligne__nom {
+    @apply font-semibold wrap-break-word;
+  }
+
+  .ligne__prix {
+    @apply text-sm text-stone-600;
+  }
+
+  .ligne__quantite {
+    @apply flex items-center gap-2 text-sm text-stone-700;
+  }
+
+  .ligne__saisie {
+    @apply w-20 rounded-md border border-stone-400 px-2 py-1 focus:border-amber-700 focus:outline-2 focus:outline-amber-700;
+  }
+
+  .ligne__total {
+    @apply font-medium text-amber-800 sm:text-right;
   }
 }
