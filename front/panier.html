@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panier · Donjon Marchand</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/panier.js"></script>
+  </head>
+  <body class="page">
+    <header class="entete">
+      <div class="entete__contenu">
+        <a class="entete__marque" href="/">Donjon Marchand</a>
+        <nav class="entete__menu" aria-label="Menu">
+          <a class="entete__lien" id="menu-panier" href="/panier.html" aria-current="page">Panier (<span id="menu-panier-nombre">0</span>)</a>
+          <span id="menu-utilisateur" hidden></span>
+          <a class="entete__lien" id="menu-admin" href="/admin.html" hidden>Administration</a>
+          <a class="entete__lien" id="menu-connexion" href="/connexion.html" hidden>Se connecter</a>
+          <button class="entete__lien entete__bouton" id="menu-deconnexion" type="button" hidden>Se déconnecter</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="panier">
+      <h1 class="panier__titre">Mon panier</h1>
+
+      <p class="message message--info" id="message-panier" role="status">Chargement du panier…</p>
+
+      <section class="panier__contenu" id="contenu-panier" aria-label="Contenu du panier" hidden>
+        <ul class="panier__liste" id="liste-panier"></ul>
+
+        <div class="panier__resume">
+          <div>
+            <p class="panier__total">Total : <span id="total-panier"></span></p>
+            <p class="panier__aide" id="aide-connexion" hidden>Vous devrez vous connecter pour commander.</p>
+          </div>
+          <div class="panier__actions">
+            <button class="bouton bouton--secondaire" id="bouton-vider" type="button">Vider le panier</button>
+            <button class="bouton bouton--principal" id="bouton-commander" type="button">Commander</button>
+          </div>
+        </div>
+      </section>
+
+      <a class="panier__retour" href="/">Continuer mes achats</a>
+    </main>
+
+    <!-- Le modèle : on le copie pour chaque ligne du panier -->
+    <template id="modele-ligne">
+      <li class="ligne">
+        <div>
+          <h2 class="ligne__nom"></h2>
+          <p class="ligne__prix"></p>
+        </div>
+        <label class="ligne__quantite">
+          Quantité
+          <input class="ligne__saisie" type="number" min="1" step="1" inputmode="numeric" />
+        </label>
+        <p class="ligne__total"></p>
+        <button class="bouton bouton--secondaire ligne__retirer" type="button">Retirer</button>
+      </li>
+    </template>
+  </body>
+</html>
