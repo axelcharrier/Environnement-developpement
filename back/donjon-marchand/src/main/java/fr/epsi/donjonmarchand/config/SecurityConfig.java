@@ -8,11 +8,11 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
-import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.web.cors.CorsConfiguration;
@@ -35,7 +35,7 @@ public class SecurityConfig {
                         // public
                         .requestMatchers("/scalar/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/objet/**").permitAll()
-                        .requestMatchers("/api/auth/login", "/api/auth/signup", "/api/csrf", "/error").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/signup", "/api/auth/logout", "/api/csrf", "/error").permitAll()
                         // admin
                         .requestMatchers(HttpMethod.POST, "/api/objet/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/objet/**").hasRole("ADMIN")
@@ -48,10 +48,8 @@ public class SecurityConfig {
                 // non connecté : 401 au lieu d'une redirection vers une page de login
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                // déconnexion gérée par Spring : POST /api/auth/logout, répond 204
-                .logout(logout -> logout
-                        .logoutUrl("/api/auth/logout")
-                        .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)));
+                // déconnexion gérée par AuthController (POST /api/auth/logout) : on désactive le filtre de Spring
+                .logout(AbstractHttpConfigurer::disable);
         return http.build();
     }
 
