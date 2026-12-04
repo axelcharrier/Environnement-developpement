@@ -47,6 +47,53 @@
 
         <p class="message" id="message-ajout" role="alert" hidden></p>
       </section>
+
+      <!-- Caché si on n’est pas admin -->
+      <section class="commandes" id="section-commandes" aria-labelledby="titre-commandes" hidden>
+        <h2 class="commandes__titre" id="titre-commandes">Commandes</h2>
+        <p class="message message--info" id="message-commandes" role="status">Chargement des commandes…</p>
+        <ul class="commandes__liste" id="liste-commandes"></ul>
+      </section>
     </main>
+
+    <!-- Le modèle : on le copie pour chaque commande. Un clic sur le résumé ouvre le détail -->
+    <template id="modele-commande">
+      <li>
+        <details class="commande">
+          <summary class="commande__resume">
+            <span class="commande__numero"></span>
+            <span class="commande__client"></span>
+            <span class="commande__date"></span>
+            <span class="commande__statut"></span>
+            <span class="commande__total"></span>
+            <span class="commande__fleche" aria-hidden="true">▾</span>
+          </summary>
+
+          <div class="commande__detail">
+            <ul class="commande__lignes"></ul>
+            <p class="commande__aide" hidden>C’est la dernière ligne : pour la retirer, supprimez la commande.</p>
+
+            <form class="commande__formulaire">
+              <label class="champ commande__champ">
+                <span class="champ__libelle">Statut</span>
+                <select class="champ__saisie commande__choix"></select>
+              </label>
+              <button class="bouton bouton--principal" type="submit">Enregistrer le statut</button>
+              <button class="bouton bouton--danger commande__supprimer" type="button">Supprimer la commande</button>
+            </form>
+          </div>
+        </details>
+      </li>
+    </template>
+
+    <!-- Le modèle d’une ligne dans le détail d’une commande -->
+    <template id="modele-ligne-commande">
+      <li class="ligne-commande">
+        <span class="ligne-commande__nom"></span>
+        <span class="ligne-commande__quantite"></span>
+        <span class="ligne-commande__total"></span>
+        <button class="bouton bouton--secondaire bouton--petit ligne-commande__supprimer" type="button">Supprimer</button>
+      </li>
+    </template>
   </body>
 </html>

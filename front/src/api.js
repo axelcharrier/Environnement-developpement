@@ -8,7 +8,7 @@ const ROUTES = {
   commandes: '/api/commande',
 };
 
-// Ces demandes ne changent rien : pas besoin de jeton
+
 const METHODES_SANS_CSRF = ['GET', 'HEAD', 'OPTIONS'];
 
 // Une erreur qu’on peut montrer à l’écran
@@ -135,4 +135,32 @@ export async function envoyerCommande(lignes) {
     }),
   );
   return reponse.json();
+}
+
+// Un admin reçoit toutes les commandes, avec leurs lignes
+export async function chargerCommandes() {
+  const reponse = await verifier(await requete(ROUTES.commandes));
+  return reponse.json();
+}
+
+// statut : EN_ATTENTE, EN_PREPARATION, EN_COURS_LIVRAISON ou LIVRE (admin)
+export async function changerStatut(idCommande, statut) {
+  await verifier(
+    await requete(`${ROUTES.commandes}/${idCommande}/update-statut`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ statut }),
+    }),
+  );
+}
+
+// Le back refuse de supprimer la dernière ligne d’une commande (admin)
+export async function supprimerLigne(idCommande, idLigne) {
+  await verifier(
+    await requete(`${ROUTES.commandes}/${idCommande}/ligne/${idLigne}/delete`, { method: 'DELETE' }),
+  );
+}
+
+export async function supprimerCommande(idCommande) {
+  await verifier(await requete(`${ROUTES.commandes}/${idCommande}/delete`, { method: 'DELETE' }));
 }
