@@ -2,13 +2,13 @@ package fr.epsi.donjonmarchand.service;
 
 import fr.epsi.donjonmarchand.domain.Role;
 import fr.epsi.donjonmarchand.domain.Utilisateur;
+import fr.epsi.donjonmarchand.exception.ConflitException;
+import fr.epsi.donjonmarchand.exception.DonneesInvalidesException;
 import fr.epsi.donjonmarchand.repository.UtilisateurRepository;
 import fr.epsi.donjonmarchand.service.dto.SignupDto;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UtilisateurService implements UtilisateurServiceInterface {
@@ -26,10 +26,10 @@ public class UtilisateurService implements UtilisateurServiceInterface {
     public void inscrire(SignupDto dto) {
         if (dto.username() == null || dto.username().isBlank()
                 || dto.password() == null || dto.password().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Identifiant et mot de passe obligatoires");
+            throw new DonneesInvalidesException("Identifiant et mot de passe obligatoires");
         }
         if (utilisateurRepository.findByUsername(dto.username()).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet identifiant est déjà utilisé");
+            throw new ConflitException("Cet identifiant est déjà utilisé");
         }
         utilisateurRepository.save(new Utilisateur(
                 dto.username(),
