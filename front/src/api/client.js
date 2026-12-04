@@ -2,7 +2,6 @@ const ROUTE_CSRF = '/api/csrf';
 
 const METHODES_SANS_CSRF = ['GET', 'HEAD', 'OPTIONS'];
 
-// Une erreur qu’on peut montrer à l’écran. erreurs : le message de chaque champ refusé
 export class ApiError extends Error {
   constructor(message, { erreurs = {}, ...options } = {}) {
     super(message, options);
@@ -17,7 +16,6 @@ function lireCookie(nom) {
   return cookie ? decodeURIComponent(cookie.slice(nom.length + 1)) : null;
 }
 
-// Envoie la demande au back, avec les cookies
 async function appeler(url, options) {
   try {
     return await fetch(url, { ...options, credentials: 'same-origin' });
@@ -26,7 +24,6 @@ async function appeler(url, options) {
   }
 }
 
-// Donne le jeton qui protège nos demandes
 async function obtenirJetonCsrf() {
   const jeton = lireCookie('XSRF-TOKEN');
   if (jeton) return jeton;
@@ -59,11 +56,9 @@ async function lireErreur(reponse) {
 }
 
 export async function verifier(reponse, echec = '') {
-  // 401 : pas connecté
   if (reponse.status === 401 || reponse.redirected) {
     throw new SessionExpireeError('Votre session a expiré. Reconnectez-vous.');
   }
-  // 403 : pas le droit
   if (reponse.status === 403) {
     throw new ApiError('Accès refusé : vous n’avez pas les droits nécessaires.');
   }

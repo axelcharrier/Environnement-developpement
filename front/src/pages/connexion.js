@@ -10,7 +10,6 @@ const parametres = new URLSearchParams(window.location.search);
 const PAGES_RETOUR = ['/', '/panier.html', '/admin.html'];
 const retour = PAGES_RETOUR.includes(parametres.get('retour')) ? parametres.get('retour') : '/';
 
-// On arrive ici quand on n’est pas connecté
 if (parametres.get('session') === 'expiree') {
   afficherMessage(message, 'Connectez-vous pour continuer.', 'info');
 }

@@ -23,7 +23,6 @@ const aideConnexion = document.querySelector('#aide-connexion');
 const boutonVider = document.querySelector('#bouton-vider');
 const boutonCommander = document.querySelector('#bouton-commander');
 
-// Les objets du catalogue, rangés par id. Le nom et le prix viennent toujours du back
 let objets = new Map();
 
 function lignesDuPanier() {
@@ -36,7 +35,6 @@ function afficherTotal() {
   afficherNombrePanier();
 }
 
-// Copie le modèle de panier.html pour une ligne
 function construireLigne({ id, quantite }) {
   const { nom, prix } = objets.get(id);
   const element = modele.content.cloneNode(true);
@@ -100,7 +98,6 @@ boutonCommander.addEventListener('click', async () => {
     const somme = commande.lignes.reduce((s, l) => s + l.objetDto.prix * l.quantite, 0);
     afficherMessage(messagePanier, `Commande n° ${commande.id} envoyée : ${formaterPrix(somme)} au total. Merci !`, 'succes');
   } catch (erreur) {
-    // Pas connecté : on va à la connexion, le panier reste gardé
     traiterErreur(erreur, messagePanier);
   } finally {
     boutonCommander.disabled = false;
@@ -126,7 +123,6 @@ async function ouvrirPage() {
     return;
   }
 
-  // Un objet a pu être supprimé du catalogue depuis qu’on l’a ajouté
   const absents = lirePanier().filter((ligne) => !objets.has(ligne.id));
   absents.forEach((ligne) => retirerDuPanier(ligne.id));
   afficherPanier(absents.length > 0 ? 'Des objets ne sont plus en vente : ils ont été retirés du panier.' : '');

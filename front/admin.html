@@ -26,7 +26,6 @@
 
       <p class="message message--info" id="message-admin" role="status">Chargement…</p>
 
-      <!-- Caché si on n’est pas admin -->
       <section class="ajout" id="section-ajout" aria-labelledby="titre-ajout" hidden>
         <h2 class="ajout__titre" id="titre-ajout">Ajouter un objet</h2>
 
@@ -50,7 +49,6 @@
         <p class="message" id="message-ajout" role="alert" hidden></p>
       </section>
 
-      <!-- Caché si on n’est pas admin -->
       <section class="commandes" id="section-commandes" aria-labelledby="titre-commandes" hidden>
         <h2 class="commandes__titre" id="titre-commandes">Commandes</h2>
         <p class="message message--info" id="message-commandes" role="status">Chargement des commandes…</p>
@@ -58,7 +56,6 @@
       </section>
     </main>
 
-    <!-- Le modèle : on le copie pour chaque commande. Un clic sur le résumé ouvre le détail -->
     <template id="modele-commande">
       <li>
         <details class="commande">
@@ -88,7 +85,6 @@
       </li>
     </template>
 
-    <!-- Le modèle d’une ligne dans le détail d’une commande -->
     <template id="modele-ligne-commande">
       <li class="ligne-commande">
         <span class="ligne-commande__nom"></span>

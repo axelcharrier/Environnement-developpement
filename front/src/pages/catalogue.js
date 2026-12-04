@@ -14,10 +14,8 @@ function afficherQuantite(element, quantite) {
   else element.textContent = `Dans le panier : ${quantite}${quantite === QUANTITE_MAX ? ' (maximum)' : ''}`;
 }
 
-// Copie le modèle de index.html et met le nom et le prix dedans
 function construireObjet({ id, nom, prix }) {
   const element = modele.content.cloneNode(true);
-  // textContent : on écrit du texte, jamais du code
   element.querySelector('.objet__nom').textContent = nom;
   element.querySelector('.objet__prix').textContent = formaterPrix(prix);
 
@@ -49,7 +47,6 @@ async function chargerMenu() {
   try {
     afficherMenu(await chargerUtilisateur(), messageCatalogue);
   } catch {
-    // Le catalogue doit marcher même si on ne sait pas qui est connecté
     afficherMenu(null, messageCatalogue);
   }
 }

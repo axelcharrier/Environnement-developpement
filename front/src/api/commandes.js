@@ -2,7 +2,6 @@ import { requete, verifier } from './client.js';
 
 const ROUTE = '/api/commande';
 
-// lignes : [{ objetId, quantite }]. Donne la commande créée par le back
 export async function envoyerCommande(lignes) {
   const reponse = await verifier(
     await requete(ROUTE, {
@@ -15,13 +14,11 @@ export async function envoyerCommande(lignes) {
   return reponse.json();
 }
 
-// Un admin reçoit toutes les commandes, avec leurs lignes
 export async function chargerCommandes() {
   const reponse = await verifier(await requete(ROUTE));
   return reponse.json();
 }
 
-// statut : EN_ATTENTE, EN_PREPARATION, EN_COURS_LIVRAISON ou LIVRE (admin)
 export async function changerStatut(idCommande, statut) {
   await verifier(
     await requete(`${ROUTE}/${idCommande}/update-statut`, {
@@ -33,7 +30,6 @@ export async function changerStatut(idCommande, statut) {
   );
 }
 
-// Le back refuse de supprimer la dernière ligne d’une commande (admin)
 export async function supprimerLigne(idCommande, idLigne) {
   await verifier(
     await requete(`${ROUTE}/${idCommande}/ligne/${idLigne}/delete`, { method: 'DELETE' }),
