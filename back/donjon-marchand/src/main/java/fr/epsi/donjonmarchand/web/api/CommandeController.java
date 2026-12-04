@@ -8,6 +8,7 @@ import fr.epsi.donjonmarchand.service.dto.CommandeDto;
 import fr.epsi.donjonmarchand.service.dto.LigneCommandeDto;
 import fr.epsi.donjonmarchand.service.dto.StatutDto;
 import fr.epsi.donjonmarchand.service.dto.creation.CommandeCreationDto;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -41,7 +42,7 @@ public class CommandeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    CommandeDto creer(@RequestBody CommandeCreationDto dto, Authentication auth) {
+    CommandeDto creer(@Valid @RequestBody CommandeCreationDto dto, Authentication auth) {
         return commandeService.create(dto, auth.getName());
     }
 

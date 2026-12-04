@@ -65,10 +65,10 @@ public class CommandeService implements CommandeServiceInterface {
         commande.setUtilisateur(utilisateur);
 
         for (LigneCommandeCreationDto l : dto.lignes()) {
-            if (l.objetId() == null) {
+            if (l == null || l.objetId() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chaque ligne doit référencer un objet");
             }
-            if (l.quantite() <= 0) {
+            if (l.quantite() == null || l.quantite() <= 0) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La quantité doit être positive");
             }
             Objet objet = objetRepository.findById(l.objetId())
