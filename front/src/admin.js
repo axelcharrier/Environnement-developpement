@@ -143,6 +143,14 @@ async function ouvrirSectionCommandes() {
   }
 }
 
+function afficherErreurChamp(champ, texte) {
+  const erreur = document.querySelector(`#erreur-${champ.name}`);
+  erreur.textContent = texte;
+  erreur.hidden = !texte;
+  if (texte) champ.setAttribute('aria-invalid', 'true');
+  else champ.removeAttribute('aria-invalid');
+}
+
 async function ouvrirPage() {
   try {
     const utilisateur = await chargerUtilisateur();
@@ -173,15 +181,18 @@ formulaire.addEventListener('submit', async (evenement) => {
   masquerMessage(messageAjout);
 
   const { nom, prix } = formulaire.elements;
+  afficherErreurChamp(nom, '');
+  afficherErreurChamp(prix, '');
 
   // Sinon le back change 1,5 en 1 sans le dire
   if (prix.validity.badInput || prix.validity.stepMismatch) {
-    afficherMessage(messageAjout, 'Le prix doit être un nombre entier.', 'erreur');
+    afficherErreurChamp(prix, 'Le prix doit être un nombre entier.');
     prix.focus();
     return;
   }
 
   boutonAjout.disabled = true;
+  let champAFocaliser = nom;
 
   try {
     await creerObjet({
@@ -191,10 +202,18 @@ formulaire.addEventListener('submit', async (evenement) => {
     formulaire.reset();
     afficherMessage(messageAjout, 'Objet ajouté au catalogue.', 'succes');
   } catch (erreur) {
-    traiterErreur(erreur, messageAjout);
+    const champsRefuses = [nom, prix].filter((champ) => erreur.erreurs?.[champ.name]);
+    champsRefuses.forEach((champ) => afficherErreurChamp(champ, erreur.erreurs[champ.name]));
+
+    if (champsRefuses.length > 0) {
+      afficherMessage(messageAjout, 'L’objet n’a pas pu être ajouté : corrigez les champs indiqués.', 'erreur');
+      [champAFocaliser] = champsRefuses;
+    } else {
+      traiterErreur(erreur, messageAjout);
+    }
   } finally {
     boutonAjout.disabled = false;
-    nom.focus();
+    champAFocaliser.focus();
   }
 });
 

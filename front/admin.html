@@ -34,15 +34,17 @@
         <form class="ajout__formulaire" id="formulaire-objet" method="post" novalidate>
           <div class="champ">
             <label class="champ__libelle" for="nom">Nom</label>
-            <input class="champ__saisie" id="nom" name="nom" type="text" autocomplete="off" />
+            <input class="champ__saisie" id="nom" name="nom" type="text" autocomplete="off" aria-describedby="erreur-nom" />
+            <p class="champ__erreur" id="erreur-nom" hidden></p>
           </div>
 
           <div class="champ">
             <label class="champ__libelle" for="prix">Prix</label>
-            <input class="champ__saisie" id="prix" name="prix" type="number" />
+            <input class="champ__saisie" id="prix" name="prix" type="number" aria-describedby="erreur-prix" />
+            <p class="champ__erreur" id="erreur-prix" hidden></p>
           </div>
 
-          <button class="bouton bouton--principal" type="submit">Ajouter</button>
+          <button class="bouton bouton--principal ajout__bouton" type="submit">Ajouter</button>
         </form>
 
         <p class="message" id="message-ajout" role="alert" hidden></p>
