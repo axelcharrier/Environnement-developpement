@@ -242,8 +242,9 @@ En développement, Vite envoie les appels `/api` au backend : pour le navigateur
 | 401 à la connexion | Affiche « Nom d'utilisateur ou mot de passe incorrect »                     |
 | 401 ailleurs       | Va à la page de connexion, puis revient sur la page (pour le menu : il affiche « Se connecter ») |
 | 403                | Affiche un message de refus                                                 |
-| Autre 4xx          | Affiche le message du backend s'il y en a un, sinon un message simple       |
-| 5xx                | Affiche « réessayez plus tard »                                             |
+| 400 avec des erreurs par champ | Sur le formulaire d'ajout d'un objet : affiche chaque message sous son champ |
+| Autre 4xx          | Affiche ce qui a échoué, puis le message du backend (ex. « La commande n'a pas pu être envoyée. Objet introuvable : 3 ») |
+| 5xx                | Affiche ce qui a échoué, puis « réessayez plus tard »                       |
 
 ### Structure
 
