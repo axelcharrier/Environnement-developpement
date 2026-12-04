@@ -1,4 +1,9 @@
-import { chargerObjets, chargerUtilisateur, envoyerCommande } from './api.js';
+import { chargerUtilisateur } from '../api/auth.js';
+import { envoyerCommande } from '../api/commandes.js';
+import { chargerObjets } from '../api/objets.js';
+import { afficherMenu, afficherNombrePanier } from '../composants/entete.js';
+import { afficherMessage, masquerMessage, traiterErreur } from '../composants/message.js';
+import { formaterPrix } from '../outils/format.js';
 import {
   changerQuantite,
   lirePanier,
@@ -7,10 +12,7 @@ import {
   quantiteValide,
   retirerDuPanier,
   viderPanier,
-} from './contenu-panier.js';
-import { afficherMenu, afficherNombrePanier } from './entete.js';
-import { afficherMessage, masquerMessage, traiterErreur } from './message.js';
-import { formaterPrix } from './prix.js';
+} from '../services/panier.js';
 
 const messagePanier = document.querySelector('#message-panier');
 const contenu = document.querySelector('#contenu-panier');

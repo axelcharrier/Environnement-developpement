@@ -1,4 +1,4 @@
-import { ApiError, SessionExpireeError } from './api.js';
+import { ApiError, SessionExpireeError } from '../api/client.js';
 
 // Montre un message (erreur, succes ou info)
 export function afficherMessage(element, texte, variante) {

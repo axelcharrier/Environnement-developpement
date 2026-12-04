@@ -1,5 +1,5 @@
-import { estAdmin, seDeconnecter } from './api.js';
-import { nombreArticles, viderPanier } from './contenu-panier.js';
+import { estAdmin, seDeconnecter } from '../api/auth.js';
+import { nombreArticles, viderPanier } from '../services/panier.js';
 import { traiterErreur } from './message.js';
 
 const nombrePanier = document.querySelector('#menu-panier-nombre');

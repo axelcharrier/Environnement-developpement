@@ -1,5 +1,5 @@
-import { seConnecter } from './api.js';
-import { afficherMessage, masquerMessage, texteErreur } from './message.js';
+import { seConnecter } from '../api/auth.js';
+import { afficherMessage, masquerMessage, texteErreur } from '../composants/message.js';
 
 const formulaire = document.querySelector('#formulaire-connexion');
 const message = document.querySelector('#message-connexion');

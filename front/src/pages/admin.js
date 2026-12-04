@@ -1,15 +1,9 @@
-import {
-  changerStatut,
-  chargerCommandes,
-  chargerUtilisateur,
-  creerObjet,
-  estAdmin,
-  supprimerCommande,
-  supprimerLigne,
-} from './api.js';
-import { afficherMenu } from './entete.js';
-import { afficherMessage, allerALaConnexion, masquerMessage, traiterErreur } from './message.js';
-import { formaterPrix } from './prix.js';
+import { chargerUtilisateur, estAdmin } from '../api/auth.js';
+import { changerStatut, chargerCommandes, supprimerCommande, supprimerLigne } from '../api/commandes.js';
+import { creerObjet } from '../api/objets.js';
+import { afficherMenu } from '../composants/entete.js';
+import { afficherMessage, allerALaConnexion, masquerMessage, traiterErreur } from '../composants/message.js';
+import { formaterDate, formaterPrix } from '../outils/format.js';
 
 const messageAdmin = document.querySelector('#message-admin');
 const sectionAjout = document.querySelector('#section-ajout');
@@ -31,15 +25,8 @@ const STATUTS = {
   LIVRE: { texte: 'Livrée', classe: 'livree' },
 };
 
-const formatDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-
 // Les commandes ouvertes restent ouvertes quand on recharge la liste
 const commandesOuvertes = new Set();
-
-function formaterDate(texte) {
-  const date = new Date(texte);
-  return Number.isNaN(date.getTime()) ? '' : formatDate.format(date);
-}
 
 function totalCommande(commande) {
   return commande.lignes.reduce((total, ligne) => total + ligne.objetDto.prix * ligne.quantite, 0);
