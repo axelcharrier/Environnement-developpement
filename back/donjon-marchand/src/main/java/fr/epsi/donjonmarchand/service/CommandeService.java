@@ -5,16 +5,18 @@ import fr.epsi.donjonmarchand.domain.LigneCommande;
 import fr.epsi.donjonmarchand.domain.Objet;
 import fr.epsi.donjonmarchand.domain.Statut;
 import fr.epsi.donjonmarchand.domain.Utilisateur;
+import fr.epsi.donjonmarchand.exception.CommandeIntrouvableException;
+import fr.epsi.donjonmarchand.exception.DonneesInvalidesException;
+import fr.epsi.donjonmarchand.exception.NonAuthentifieException;
+import fr.epsi.donjonmarchand.exception.ObjetIntrouvableException;
 import fr.epsi.donjonmarchand.repository.CommandeRepository;
 import fr.epsi.donjonmarchand.repository.ObjetRepository;
 import fr.epsi.donjonmarchand.repository.UtilisateurRepository;
 import fr.epsi.donjonmarchand.service.dto.CommandeDto;
 import fr.epsi.donjonmarchand.service.dto.creation.CommandeCreationDto;
 import fr.epsi.donjonmarchand.service.dto.creation.LigneCommandeCreationDto;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -55,24 +57,24 @@ public class CommandeService implements CommandeServiceInterface {
     @Override
     public CommandeDto create(CommandeCreationDto dto, String username) {
         if (dto.lignes() == null || dto.lignes().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Une commande doit contenir au moins une ligne");
+            throw new DonneesInvalidesException("Une commande doit contenir au moins une ligne");
         }
 
         Utilisateur utilisateur = utilisateurRepository.findByUsername(username)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+                .orElseThrow(() -> new NonAuthentifieException("Utilisateur introuvable : reconnectez-vous"));
 
         Commande commande = new Commande(); // id null, statut EN_ATTENTE par défaut
         commande.setUtilisateur(utilisateur);
 
         for (LigneCommandeCreationDto l : dto.lignes()) {
             if (l == null || l.objetId() == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chaque ligne doit référencer un objet");
+                throw new DonneesInvalidesException("Chaque ligne doit référencer un objet");
             }
             if (l.quantite() == null || l.quantite() <= 0) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La quantité doit être positive");
+                throw new DonneesInvalidesException("La quantité doit être positive");
             }
             Objet objet = objetRepository.findById(l.objetId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Objet introuvable : " + l.objetId()));
+                    .orElseThrow(() -> new ObjetIntrouvableException(l.objetId()));
 
             LigneCommande ligne = new LigneCommande();
             ligne.setObjet(objet);
@@ -94,11 +96,10 @@ public class CommandeService implements CommandeServiceInterface {
     @Override
     public CommandeDto updateStatut(Long id, Statut statut) {
         if (statut == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le statut est obligatoire");
+            throw new DonneesInvalidesException("Le statut est obligatoire");
         }
         Commande commande = commandeRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Commande introuvable : " + id));
+                .orElseThrow(() -> new CommandeIntrouvableException(id));
 
         commande.setStatut(statut); // enregistré automatiquement à la fin de la transaction
         return CommandeDto.of(commande);

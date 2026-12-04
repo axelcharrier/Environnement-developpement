@@ -6,6 +6,10 @@ import fr.epsi.donjonmarchand.domain.Objet;
 import fr.epsi.donjonmarchand.domain.Role;
 import fr.epsi.donjonmarchand.domain.Statut;
 import fr.epsi.donjonmarchand.domain.Utilisateur;
+import fr.epsi.donjonmarchand.exception.CommandeIntrouvableException;
+import fr.epsi.donjonmarchand.exception.DonneesInvalidesException;
+import fr.epsi.donjonmarchand.exception.NonAuthentifieException;
+import fr.epsi.donjonmarchand.exception.ObjetIntrouvableException;
 import fr.epsi.donjonmarchand.repository.CommandeRepository;
 import fr.epsi.donjonmarchand.repository.ObjetRepository;
 import fr.epsi.donjonmarchand.repository.UtilisateurRepository;
@@ -22,8 +26,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -71,11 +73,6 @@ class CommandeServiceTest {
         l.setCommande(c);
         c.getLigneCommande().add(l);
         return c;
-    }
-
-    private static void assertStatus(Throwable e, HttpStatus status) {
-        assertThat(e).isInstanceOf(ResponseStatusException.class);
-        assertThat(((ResponseStatusException) e).getStatusCode()).isEqualTo(status);
     }
 
     @Nested
@@ -177,7 +174,7 @@ class CommandeServiceTest {
         void sansLignes_leveBadRequest() {
             Throwable e = catchThrowable(() -> commandeService.create(new CommandeCreationDto(List.of()), "frodon"));
 
-            assertStatus(e, HttpStatus.BAD_REQUEST);
+            assertThat(e).isInstanceOf(DonneesInvalidesException.class);
             verifyNoInteractions(commandeRepository, objetRepository, utilisateurRepository);
         }
 
@@ -185,7 +182,7 @@ class CommandeServiceTest {
         void lignesNull_leveBadRequest() {
             Throwable e = catchThrowable(() -> commandeService.create(new CommandeCreationDto(null), "frodon"));
 
-            assertStatus(e, HttpStatus.BAD_REQUEST);
+            assertThat(e).isInstanceOf(DonneesInvalidesException.class);
             verifyNoInteractions(commandeRepository, objetRepository, utilisateurRepository);
         }
 
@@ -196,7 +193,7 @@ class CommandeServiceTest {
             Throwable e = catchThrowable(() -> commandeService.create(
                     new CommandeCreationDto(List.of(new LigneCommandeCreationDto(1L, 1))), "fantome"));
 
-            assertStatus(e, HttpStatus.UNAUTHORIZED);
+            assertThat(e).isInstanceOf(NonAuthentifieException.class);
             verify(commandeRepository, never()).save(any());
         }
 
@@ -207,7 +204,7 @@ class CommandeServiceTest {
             Throwable e = catchThrowable(() -> commandeService.create(
                     new CommandeCreationDto(List.of(new LigneCommandeCreationDto(null, 1))), "frodon"));
 
-            assertStatus(e, HttpStatus.BAD_REQUEST);
+            assertThat(e).isInstanceOf(DonneesInvalidesException.class);
             verify(commandeRepository, never()).save(any());
         }
 
@@ -219,7 +216,7 @@ class CommandeServiceTest {
             Throwable e = catchThrowable(() -> commandeService.create(
                     new CommandeCreationDto(List.of(new LigneCommandeCreationDto(1L, quantite))), "frodon"));
 
-            assertStatus(e, HttpStatus.BAD_REQUEST);
+            assertThat(e).isInstanceOf(DonneesInvalidesException.class);
             verify(commandeRepository, never()).save(any());
         }
 
@@ -231,7 +228,7 @@ class CommandeServiceTest {
             Throwable e = catchThrowable(() -> commandeService.create(
                     new CommandeCreationDto(List.of(new LigneCommandeCreationDto(99L, 1))), "frodon"));
 
-            assertStatus(e, HttpStatus.NOT_FOUND);
+            assertThat(e).isInstanceOf(ObjetIntrouvableException.class);
             verify(commandeRepository, never()).save(any());
         }
 
@@ -244,7 +241,7 @@ class CommandeServiceTest {
                     new LigneCommandeCreationDto(1L, 2),
                     new LigneCommandeCreationDto(1L, 0))), "frodon"));
 
-            assertStatus(e, HttpStatus.BAD_REQUEST);
+            assertThat(e).isInstanceOf(DonneesInvalidesException.class);
             verify(commandeRepository, never()).save(any());
         }
     }
@@ -281,7 +278,7 @@ class CommandeServiceTest {
         void statutNull_leveBadRequest() {
             Throwable e = catchThrowable(() -> commandeService.updateStatut(1L, null));
 
-            assertStatus(e, HttpStatus.BAD_REQUEST);
+            assertThat(e).isInstanceOf(DonneesInvalidesException.class);
             verifyNoInteractions(commandeRepository);
         }
 
@@ -291,7 +288,7 @@ class CommandeServiceTest {
 
             Throwable e = catchThrowable(() -> commandeService.updateStatut(99L, Statut.LIVRE));
 
-            assertStatus(e, HttpStatus.NOT_FOUND);
+            assertThat(e).isInstanceOf(CommandeIntrouvableException.class);
         }
     }
 }

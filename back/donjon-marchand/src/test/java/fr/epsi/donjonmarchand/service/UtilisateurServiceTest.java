@@ -2,6 +2,8 @@ package fr.epsi.donjonmarchand.service;
 
 import fr.epsi.donjonmarchand.domain.Role;
 import fr.epsi.donjonmarchand.domain.Utilisateur;
+import fr.epsi.donjonmarchand.exception.ConflitException;
+import fr.epsi.donjonmarchand.exception.DonneesInvalidesException;
 import fr.epsi.donjonmarchand.repository.UtilisateurRepository;
 import fr.epsi.donjonmarchand.service.dto.SignupDto;
 import org.junit.jupiter.api.Test;
@@ -13,9 +15,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -58,8 +58,7 @@ class UtilisateurServiceTest {
                 .thenReturn(Optional.of(new Utilisateur("frodon", "x", Role.USER)));
 
         assertThatThrownBy(() -> utilisateurService.inscrire(new SignupDto("frodon", "anneau")))
-                .isInstanceOf(ResponseStatusException.class)
-                .satisfies(e -> assertThat(((ResponseStatusException) e).getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+                .isInstanceOf(ConflitException.class);
 
         verify(utilisateurRepository, never()).save(any());
         verifyNoInteractions(passwordEncoder);
@@ -79,8 +78,7 @@ class UtilisateurServiceTest {
     @MethodSource("identifiantsInvalides")
     void inscrire_leveBadRequestSiChampsManquants(String username, String password) {
         assertThatThrownBy(() -> utilisateurService.inscrire(new SignupDto(username, password)))
-                .isInstanceOf(ResponseStatusException.class)
-                .satisfies(e -> assertThat(((ResponseStatusException) e).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+                .isInstanceOf(DonneesInvalidesException.class);
 
         verifyNoInteractions(utilisateurRepository, passwordEncoder);
     }

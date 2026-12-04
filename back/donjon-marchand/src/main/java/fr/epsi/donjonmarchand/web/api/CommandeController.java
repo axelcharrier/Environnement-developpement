@@ -2,6 +2,9 @@ package fr.epsi.donjonmarchand.web.api;
 
 import fr.epsi.donjonmarchand.domain.Commande;
 import fr.epsi.donjonmarchand.domain.Statut;
+import fr.epsi.donjonmarchand.exception.CommandeIntrouvableException;
+import fr.epsi.donjonmarchand.exception.ConflitException;
+import fr.epsi.donjonmarchand.exception.LigneCommandeIntrouvableException;
 import fr.epsi.donjonmarchand.service.CommandeServiceInterface;
 import fr.epsi.donjonmarchand.service.LigneCommandeServiceInterface;
 import fr.epsi.donjonmarchand.service.dto.CommandeDto;
@@ -12,7 +15,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -36,8 +38,7 @@ public class CommandeController {
     @GetMapping("/{id}")
     CommandeDto getById(@PathVariable("id") Long id, Authentication auth) {
         return commandeService.getById(id, auth.getName(), estAdmin(auth))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Commande introuvable : " + id));
+                .orElseThrow(() -> new CommandeIntrouvableException(id));
     }
 
     @PostMapping
@@ -64,7 +65,7 @@ public class CommandeController {
             return commande.get().lignes();
         }
 
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commande introuvable : " + id);
+        throw new CommandeIntrouvableException(id);
     }
 
     @GetMapping("/{id}/ligne/{idLigne}")
@@ -75,18 +76,18 @@ public class CommandeController {
             return commande.get().lignes().stream()
                     .filter(l -> l.id().equals(idLigne))
                     .findFirst()
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ligne introuvable : " + idLigne));
+                    .orElseThrow(() -> new LigneCommandeIntrouvableException(idLigne));
         }
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commande introuvable : " + id);
+        throw new CommandeIntrouvableException(id);
     }
 
     @DeleteMapping("{id}/ligne/{idLigne}/delete")
     void delete(@PathVariable("id") Long id, @PathVariable("idLigne") Long idLigne, Authentication auth){
         Optional<CommandeDto> commande = commandeService.getById(id, auth.getName(), estAdmin(auth));
         if (commande.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commande introuvable : " + id);
+            throw new CommandeIntrouvableException(id);
         } else if (commande.get().lignes().size() < 2){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette ligne est la dernière de la commande, veuillez supprimer la commande complètement");
+            throw new ConflitException("Cette ligne est la dernière de la commande, veuillez supprimer la commande complètement");
         } else {
             ligneCommandeServiceInterface.delete(idLigne);
         }

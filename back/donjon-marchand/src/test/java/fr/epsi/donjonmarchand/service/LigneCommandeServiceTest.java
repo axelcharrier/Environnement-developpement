@@ -3,6 +3,7 @@ package fr.epsi.donjonmarchand.service;
 import fr.epsi.donjonmarchand.domain.Commande;
 import fr.epsi.donjonmarchand.domain.LigneCommande;
 import fr.epsi.donjonmarchand.domain.Objet;
+import fr.epsi.donjonmarchand.exception.LigneCommandeIntrouvableException;
 import fr.epsi.donjonmarchand.repository.LigneCommandeRepository;
 import fr.epsi.donjonmarchand.service.dto.LigneCommandeDto;
 import fr.epsi.donjonmarchand.service.dto.ObjetDto;
@@ -11,8 +12,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -78,7 +77,6 @@ class LigneCommandeServiceTest {
         when(ligneCommandeRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> ligneCommandeService.delete(99L))
-                .isInstanceOf(ResponseStatusException.class)
-                .satisfies(e -> assertThat(((ResponseStatusException) e).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+                .isInstanceOf(LigneCommandeIntrouvableException.class);
     }
 }

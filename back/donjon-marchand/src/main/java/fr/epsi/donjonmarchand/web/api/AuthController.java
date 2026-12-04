@@ -1,5 +1,6 @@
 package fr.epsi.donjonmarchand.controller;
 
+import fr.epsi.donjonmarchand.exception.NonAuthentifieException;
 import fr.epsi.donjonmarchand.service.UtilisateurServiceInterface;
 import fr.epsi.donjonmarchand.service.dto.LoginDto;
 import fr.epsi.donjonmarchand.service.dto.MeDto;
@@ -18,7 +19,6 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -40,7 +40,7 @@ public class AuthController {
             auth = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(dto.username(), dto.password()));
         } catch (AuthenticationException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants incorrects");
+            throw new NonAuthentifieException("Identifiants incorrects");
         }
 
         request.getSession();      // crée la session si elle n'existe pas
