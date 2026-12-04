@@ -4,6 +4,7 @@ import fr.epsi.donjonmarchand.domain.Objet;
 import fr.epsi.donjonmarchand.service.ObjetServiceInterface;
 import fr.epsi.donjonmarchand.service.dto.ObjetDto;
 import fr.epsi.donjonmarchand.service.dto.creation.ObjetCreationDto;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -34,7 +35,7 @@ public class ObjetController {
     }
 
     @PostMapping("/create")
-    ObjetDto create(@RequestBody ObjetCreationDto objet){
+    ObjetDto create(@Valid @RequestBody ObjetCreationDto objet){
         return objetServiceInterface.create(objet);
     }
 
