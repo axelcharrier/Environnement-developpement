@@ -11,8 +11,13 @@ const ROUTES = {
 
 const METHODES_SANS_CSRF = ['GET', 'HEAD', 'OPTIONS'];
 
-// Une erreur qu’on peut montrer à l’écran
-export class ApiError extends Error {}
+// Une erreur qu’on peut montrer à l’écran. erreurs : le message de chaque champ refusé
+export class ApiError extends Error {
+  constructor(message, { erreurs = {}, ...options } = {}) {
+    super(message, options);
+    this.erreurs = erreurs;
+  }
+}
 
 export class SessionExpireeError extends ApiError {}
 
@@ -53,15 +58,16 @@ async function requete(url, options = {}) {
   return appeler(url, { ...options, headers });
 }
 
-async function lireMessage(reponse) {
+async function lireErreur(reponse) {
   try {
-    return (await reponse.json()).message;
+    const { message, erreurs } = await reponse.json();
+    return { message, erreurs: erreurs ?? {} };
   } catch {
-    return null;
+    return {};
   }
 }
 
-async function verifier(reponse) {
+async function verifier(reponse, echec = '') {
   // 401 : pas connecté
   if (reponse.status === 401 || reponse.redirected) {
     throw new SessionExpireeError('Votre session a expiré. Reconnectez-vous.');
@@ -71,10 +77,11 @@ async function verifier(reponse) {
     throw new ApiError('Accès refusé : vous n’avez pas les droits nécessaires.');
   }
   if (reponse.status >= 500) {
-    throw new ApiError('Le serveur a rencontré un problème. Réessayez plus tard.');
+    throw new ApiError(`${echec} Le serveur a rencontré un problème. Réessayez plus tard.`.trim());
   }
   if (!reponse.ok) {
-    throw new ApiError((await lireMessage(reponse)) || 'La demande est invalide.');
+    const { message, erreurs } = await lireErreur(reponse);
+    throw new ApiError(`${echec} ${message || 'La demande est invalide.'}`.trim(), { erreurs });
   }
   return reponse;
 }
@@ -122,6 +129,7 @@ export async function creerObjet(objet) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(objet),
     }),
+    'L’objet n’a pas pu être ajouté.',
   );
 }
 
@@ -133,6 +141,7 @@ export async function envoyerCommande(lignes) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ lignes }),
     }),
+    'La commande n’a pas pu être envoyée.',
   );
   return reponse.json();
 }
@@ -151,6 +160,7 @@ export async function changerStatut(idCommande, statut) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ statut }),
     }),
+    'Le statut n’a pas pu être changé.',
   );
 }
 
@@ -158,9 +168,13 @@ export async function changerStatut(idCommande, statut) {
 export async function supprimerLigne(idCommande, idLigne) {
   await verifier(
     await requete(`${ROUTES.commandes}/${idCommande}/ligne/${idLigne}/delete`, { method: 'DELETE' }),
+    'La ligne n’a pas pu être supprimée.',
   );
 }
 
 export async function supprimerCommande(idCommande) {
-  await verifier(await requete(`${ROUTES.commandes}/${idCommande}/delete`, { method: 'DELETE' }));
+  await verifier(
+    await requete(`${ROUTES.commandes}/${idCommande}/delete`, { method: 'DELETE' }),
+    'La commande n’a pas pu être supprimée.',
+  );
 }
