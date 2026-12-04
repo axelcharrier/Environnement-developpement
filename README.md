@@ -258,16 +258,25 @@ front/
 ├── vite.config.js         # Configuration de Vite
 ├── package.json           # Dépendances et commandes
 └── src/
-    ├── api.js             # Appels au backend, jeton CSRF, erreurs
-    ├── catalogue.js       # Affiche les objets et les ajoute au panier
-    ├── panier.js          # Gère la page panier et envoie la commande
-    ├── contenu-panier.js  # Lit et enregistre le panier dans le navigateur
-    ├── connexion.js       # Gère le formulaire de connexion
-    ├── admin.js           # Gère l'ajout d'un objet et les commandes
-    ├── entete.js          # Affiche le bon menu et gère la déconnexion
-    ├── message.js         # Affiche les messages
-    ├── prix.js            # Écrit les prix en pièces d'or
-    └── style.css          # Styles Tailwind (BEM)
+    ├── api/               # Appels au backend
+    │   ├── client.js      # Envoi des demandes, jeton CSRF, erreurs
+    │   ├── auth.js        # Connexion, déconnexion, utilisateur connecté
+    │   ├── objets.js      # Catalogue et ajout d'un objet
+    │   └── commandes.js   # Envoi et gestion des commandes
+    ├── services/
+    │   └── panier.js      # Lit et enregistre le panier dans le navigateur
+    ├── composants/
+    │   ├── entete.js      # Affiche le bon menu et gère la déconnexion
+    │   └── message.js     # Affiche les messages
+    ├── outils/
+    │   └── format.js      # Écrit les prix en pièces d'or et les dates
+    ├── pages/             # Un script par page HTML
+    │   ├── catalogue.js   # Affiche les objets et les ajoute au panier
+    │   ├── panier.js      # Gère la page panier et envoie la commande
+    │   ├── connexion.js   # Gère le formulaire de connexion
+    │   └── admin.js       # Gère l'ajout d'un objet et les commandes
+    └── styles/
+        └── style.css      # Styles Tailwind (BEM)
 ```
 
 ### Commandes utiles
