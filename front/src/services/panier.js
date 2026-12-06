@@ -1,4 +1,3 @@
-// Le panier est gardé dans le navigateur : il reste après un rechargement
 const CLE = 'donjon-panier';
 
 export const QUANTITE_MAX = 99;
@@ -7,11 +6,9 @@ export function quantiteValide(quantite) {
   return Number.isInteger(quantite) && quantite >= 1 && quantite <= QUANTITE_MAX;
 }
 
-// Donne les lignes du panier : [{ id, quantite }]
 export function lirePanier() {
   try {
     const lignes = JSON.parse(localStorage.getItem(CLE)) ?? [];
-    // On ignore ce qui a été mal écrit (par exemple modifié à la main)
     return Array.isArray(lignes)
       ? lignes.filter((l) => Number.isInteger(l?.id) && quantiteValide(l.quantite))
       : [];
@@ -32,7 +29,6 @@ export function quantiteDe(id) {
   return lirePanier().find((ligne) => ligne.id === id)?.quantite ?? 0;
 }
 
-// Ajoute 1 objet, sans dépasser le maximum. Donne la nouvelle quantité
 export function ajouterAuPanier(id) {
   const lignes = lirePanier();
   const ligne = lignes.find((l) => l.id === id);

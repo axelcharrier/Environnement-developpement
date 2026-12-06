@@ -1,8 +1,9 @@
-import { chargerObjets, chargerUtilisateur } from './api.js';
-import { ajouterAuPanier, QUANTITE_MAX, quantiteDe } from './contenu-panier.js';
-import { afficherMenu, afficherNombrePanier } from './entete.js';
-import { afficherMessage, masquerMessage, traiterErreur } from './message.js';
-import { formaterPrix } from './prix.js';
+import { chargerUtilisateur } from '../api/auth.js';
+import { chargerObjets } from '../api/objets.js';
+import { afficherMenu, afficherNombrePanier } from '../composants/entete.js';
+import { afficherMessage, masquerMessage, traiterErreur } from '../composants/message.js';
+import { formaterPrix } from '../outils/format.js';
+import { ajouterAuPanier, QUANTITE_MAX, quantiteDe } from '../services/panier.js';
 
 const liste = document.querySelector('#liste-objets');
 const modele = document.querySelector('#modele-objet');
@@ -13,10 +14,8 @@ function afficherQuantite(element, quantite) {
   else element.textContent = `Dans le panier : ${quantite}${quantite === QUANTITE_MAX ? ' (maximum)' : ''}`;
 }
 
-// Copie le modèle de index.html et met le nom et le prix dedans
 function construireObjet({ id, nom, prix }) {
   const element = modele.content.cloneNode(true);
-  // textContent : on écrit du texte, jamais du code
   element.querySelector('.objet__nom').textContent = nom;
   element.querySelector('.objet__prix').textContent = formaterPrix(prix);
 
@@ -48,7 +47,6 @@ async function chargerMenu() {
   try {
     afficherMenu(await chargerUtilisateur(), messageCatalogue);
   } catch {
-    // Le catalogue doit marcher même si on ne sait pas qui est connecté
     afficherMenu(null, messageCatalogue);
   }
 }

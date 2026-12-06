@@ -1,15 +1,9 @@
-import {
-  changerStatut,
-  chargerCommandes,
-  chargerUtilisateur,
-  creerObjet,
-  estAdmin,
-  supprimerCommande,
-  supprimerLigne,
-} from './api.js';
-import { afficherMenu } from './entete.js';
-import { afficherMessage, allerALaConnexion, masquerMessage, traiterErreur } from './message.js';
-import { formaterPrix } from './prix.js';
+import { chargerUtilisateur, estAdmin } from '../api/auth.js';
+import { changerStatut, chargerCommandes, supprimerCommande, supprimerLigne } from '../api/commandes.js';
+import { creerObjet } from '../api/objets.js';
+import { afficherMenu } from '../composants/entete.js';
+import { afficherMessage, allerALaConnexion, masquerMessage, traiterErreur } from '../composants/message.js';
+import { formaterDate, formaterPrix } from '../outils/format.js';
 
 const messageAdmin = document.querySelector('#message-admin');
 const sectionAjout = document.querySelector('#section-ajout');
@@ -23,7 +17,6 @@ const listeCommandes = document.querySelector('#liste-commandes');
 const modeleCommande = document.querySelector('#modele-commande');
 const modeleLigne = document.querySelector('#modele-ligne-commande');
 
-// Les statuts du back : le texte affiché et la classe CSS de l’étiquette
 const STATUTS = {
   EN_ATTENTE: { texte: 'En attente', classe: 'attente' },
   EN_PREPARATION: { texte: 'En préparation', classe: 'preparation' },
@@ -31,21 +24,12 @@ const STATUTS = {
   LIVRE: { texte: 'Livrée', classe: 'livree' },
 };
 
-const formatDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-
-// Les commandes ouvertes restent ouvertes quand on recharge la liste
 const commandesOuvertes = new Set();
-
-function formaterDate(texte) {
-  const date = new Date(texte);
-  return Number.isNaN(date.getTime()) ? '' : formatDate.format(date);
-}
 
 function totalCommande(commande) {
   return commande.lignes.reduce((total, ligne) => total + ligne.objetDto.prix * ligne.quantite, 0);
 }
 
-// Fait une action sur une commande, puis recharge la liste pour montrer le résultat
 async function agir(bouton, action, texteSucces) {
   bouton.disabled = true;
   try {
@@ -58,11 +42,9 @@ async function agir(bouton, action, texteSucces) {
   }
 }
 
-// Copie le modèle de admin.html pour une ligne de la commande
 function construireLigne(commande, ligne) {
   const { nom, prix } = ligne.objetDto;
   const element = modeleLigne.content.cloneNode(true);
-  // textContent : on écrit du texte, jamais du code
   element.querySelector('.ligne-commande__nom').textContent = nom;
   element.querySelector('.ligne-commande__quantite').textContent = `${ligne.quantite} × ${formaterPrix(prix)}`;
   element.querySelector('.ligne-commande__total').textContent = formaterPrix(prix * ligne.quantite);
@@ -77,7 +59,6 @@ function construireLigne(commande, ligne) {
   return element;
 }
 
-// Copie le modèle de admin.html pour une commande : le résumé, puis le détail
 function construireCommande(commande) {
   const element = modeleCommande.content.cloneNode(true);
   const statut = STATUTS[commande.statut] ?? { texte: commande.statut, classe: 'attente' };
@@ -126,7 +107,6 @@ function construireCommande(commande) {
 
 async function afficherCommandes() {
   const commandes = await chargerCommandes();
-  // Les plus récentes en premier
   commandes.sort((a, b) => b.id - a.id);
   listeCommandes.replaceChildren(...commandes.map(construireCommande));
 
@@ -162,7 +142,6 @@ async function ouvrirPage() {
 
     afficherMenu(utilisateur, messageAdmin);
 
-    // Pas admin : on cache le formulaire et les commandes (le back bloque aussi)
     if (!estAdmin(utilisateur)) {
       afficherMessage(messageAdmin, 'Accès refusé : cette page est réservée aux admins.', 'erreur');
       return;
