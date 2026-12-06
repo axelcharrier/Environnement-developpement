@@ -75,6 +75,32 @@ Jordy a surtout travaillé sur le front-end : pages, panier et administration. I
 ### CI
 - Retrait de l'étape *dependency graph* de la CI.
 
+### Tickets et pull requests (front)
+
+| Contribution | Ticket | PR |
+|---|---|---|
+| Pages de connexion, de catalogue et d'ajout d'un objet | #4 | #10 |
+| Panier et passage de commande | #4 | #17, #19 |
+| Gestion des commandes sur la page d'administration | — | #23 |
+| Affichage des erreurs de l'API | #5, #24 | #27 |
+| Réorganisation du front en couches | #30 | #28 |
+| Pied de page | #31 | #29 |
+
+### Choix techniques (front)
+- **Vite** : les appels `/api` passent par Vite, puis par nginx en production. Pour le navigateur, le front et l'API sont à la même adresse : le cookie de session et le jeton CSRF fonctionnent sans réglage en plus.
+- **Tailwind avec des classes BEM** : le CSS s'écrit plus vite, avec des noms de classes clairs.
+- **Connexion** : le front envoie le nom et le mot de passe au back, puis lui demande qui est connecté pour afficher le bon menu. La page d'administration est cachée aux autres utilisateurs, mais c'est le back qui bloque vraiment.
+- **Jeton CSRF** : le front lit le jeton dans le cookie déposé par le back et le renvoie à chaque requête qui modifie une donnée.
+- **Validation** : c'est le back qui vérifie les données. Le front affiche ses messages, sous le bon champ quand c'est possible.
+- **Affichage** : les noms des objets sont écrits comme du texte (`textContent`), jamais comme du HTML, pour qu'un nom piégé ne puisse pas lancer de code.
+- **Panier** : il est gardé dans le navigateur pour rester après un rechargement. Les noms et les prix sont toujours relus depuis le back.
+- **Organisation du code** : le front est rangé par rôle : appels au back, panier, éléments communs, outils, et un fichier par page.
+
+### Difficultés et solutions (front)
+- Le jeton CSRF n'existait pas encore au premier appel : le front le demande d'abord au back, puis envoie la requête.
+- Le back changeait un prix de 1,5 en 1 sans prévenir : le formulaire vérifie que le prix est un nombre entier.
+- Un objet du panier pouvait avoir été supprimé du catalogue : le front le retire du panier et prévient l'utilisateur.
+
 ---
 
 ## Synthèse
